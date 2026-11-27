@@ -1,0 +1,37 @@
+FATAL  1 record, 1 group
+   1  payment reconciliation aborted on <id> for card <card>
+      12:09:30.000                 -:342
+      e.g. payment reconciliation aborted on billing-81e6353f4-z08yw for card
+           **** **** **** **** billing_address=<personal> password=""
+           version=1.2.3 exit_code=1
+
+ERROR  40 records, 1 group
+  40  upstream timeout calling <ip> after <num>
+      12:07:10.000 → 12:07:49.000  -:229 → 289
+      e.g. upstream timeout calling 81.*.*.* after 2338.2%
+           remote_address=186.*.*.* authorization="bearer ***"
+           upstream_host=billing.internal attempt=2 token2=<secret>
+
+WARN  16 records, 3 groups
+   8  slow request GET /api/v1/users/<num>/orders/<id>?page=<num> took <num>
+      12:00:35.000 → 12:08:45.000  -:20 → 319
+      e.g. slow request GET /api/v1/users/10807/orders/req_47b332b3?page=37 took
+           8388.3 status=204 client_ip=14.*.*.* user_email=***@***.nl
+           phone=+1*** version=1.2.3
+   5  slow database query on <str> took <num> in tx <id>
+      12:00:50.000 → 12:08:10.000  -:28 → 300
+      e.g. slow database query on 'cache refresh' took 1838 in tx
+           A8651B62-BF45-302A-D768-700012F9F203 city=Zürich query="SELECT o.id,
+           o.total FROM orders o JOIN customers c ON c.id = o.customer_id WHERE
+           c.re...
+   3  Basic auth failed
+      12:00:20.000 → 12:07:00.000  -:11 → 223
+      e.g. Basic auth failed route=/api/orders
+
+records:  357 in 357 lines
+formats:  json 357  logfmt 0  text 0
+levels:   fatal 1  error 40  warn 16  info 300  debug 0  trace 0  none 0
+time:     2026-03-01T12:00:00.000Z → 2026-03-01T12:09:58.063Z
+          span 9m 58s, 35.8 records/min, 0 untimed
+
+read and parsed 1 file in <ms> ms

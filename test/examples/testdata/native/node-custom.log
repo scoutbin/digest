@@ -1,0 +1,39 @@
+[2026-03-01 12:00:00.000] <INFO> orders: starting orders v1.4.2
+[2026-03-01 12:00:00.250] <DEBUG> orders: config loaded env=production port=8080 dbPool=10
+[2026-03-01 12:00:00.500] <INFO> orders: connecting to database url=postgres://app:s3cr3t-pw@db.internal:5432/orders
+[2026-03-01 12:00:00.750] <INFO> orders: database connected
+[2026-03-01 12:00:01.000] <INFO> orders: listening on port 8080
+[2026-03-01 12:00:01.250] <INFO> http: GET /health -> 200
+[2026-03-01 12:00:01.500] <INFO> orders: user signed in email=alice@example.com
+[2026-03-01 12:00:01.750] <INFO> http: POST /login -> 200
+[2026-03-01 12:00:02.000] <INFO> http: GET /orders/1001 -> 200
+[2026-03-01 12:00:02.250] <INFO> orders: order created orderId=1002
+[2026-03-01 12:00:02.500] <INFO> http: POST /orders -> 201
+[2026-03-01 12:00:02.750] <INFO> http: GET /orders/9999 -> 404
+[2026-03-01 12:00:03.000] <INFO> orders: calling payments url=https://payments.example.com/v1/charges?token=sk_live_51HqT9xExampleKey
+[2026-03-01 12:00:03.250] <TRACE> orders: payments request headers authorization="Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl"
+[2026-03-01 12:00:03.500] <WARN> orders: payment provider timeout, retrying (attempt 1 of 3)
+[2026-03-01 12:00:03.750] <WARN> orders: payment provider timeout, retrying (attempt 2 of 3)
+[2026-03-01 12:00:04.000] <WARN> orders: payment provider timeout, retrying (attempt 3 of 3)
+[2026-03-01 12:00:04.250] <ERROR> orders: payment failed for card 4111 1111 1111 1111
+Error: payment provider request failed
+    at chargeCard (file:///app/src/story.js:39:10)
+    at route (file:///app/src/story.js:63:14)
+    at Server.<anonymous> (file:///app/src/story.js:88:5)
+    at Server.emit (node:events:514:20)
+    at parserOnIncoming (node:_http_server:1464:12)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+Caused by: Error: connect ECONNREFUSED 10.20.0.7:443
+    at chargeCard (file:///app/src/story.js:36:31)
+    at route (file:///app/src/story.js:63:14)
+    at Server.<anonymous> (file:///app/src/story.js:88:5)
+    at Server.emit (node:events:514:20)
+    at parserOnIncoming (node:_http_server:1464:12)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+[2026-03-01 12:00:04.500] <INFO> http: POST /orders/1002/pay -> 500
+[2026-03-01 12:00:04.750] <INFO> http: GET /orders?status=open -> 200
+[2026-03-01 12:00:05.000] <FATAL> orders: payment provider unavailable, refusing new orders
+[2026-03-01 12:00:05.250] <INFO> orders: received SIGTERM, shutting down
+[2026-03-01 12:00:05.500] <INFO> orders: http server closed
+[2026-03-01 12:00:05.750] <INFO> orders: database pool closed
+[2026-03-01 12:00:06.000] <INFO> orders: shutdown complete

@@ -3,7 +3,9 @@ package main
 import (
 	_ "embed"
 	"os"
+	"time"
 
+	"github.com/scoutbin/digest/internal/app"
 	"github.com/scoutbin/spine"
 )
 
@@ -11,5 +13,6 @@ import (
 var manifest []byte
 
 func main() {
-	os.Exit(spine.Run(spine.MustLoad(manifest), spine.OSEnv(), os.Args[1:]))
+	env := spine.OSEnv()
+	os.Exit(spine.RunWithDefault(spine.MustLoad(manifest), env, os.Args[1:], app.Command(env, os.Stdin, time.Now)))
 }

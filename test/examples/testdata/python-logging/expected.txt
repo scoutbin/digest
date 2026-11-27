@@ -1,0 +1,60 @@
+FATAL  1 record, 1 group
+   1  database unreachable, worker exiting
+      12:09:40.000                 -:435
+      e.g. database unreachable, worker exiting
+
+ERROR  35 records, 9 groups
+  14  unhandled error while processing <id>
+      12:07:10.000 → 12:07:30.281  -:229 → 353
+      e.g. unhandled error while processing req_2896088c
+   5  order lookup failed for <id>
+      12:01:20.000 → 12:08:40.548  -:29 → 399
+      e.g. order lookup failed for req_6c447229
+   4  redis.exceptions.ConnectionError: Error connecting to cache:6379.
+      Connection refused.
+      -:49 → 428
+      e.g. redis.exceptions.ConnectionError: Error connecting to cache:6379.
+           Connection refused.
+   3  card <card> was declined
+      12:01:35.000 → 12:07:15.274  -:40 → 262
+      e.g. card ****-****-****-* was declined
+   3  refund to <iban> failed
+      12:02:30.000 → 12:09:10.274  -:65 → 415
+      e.g. refund to GB******************** failed
+   2  payment capture failed for <id>
+      12:03:20.000 → 12:07:30.137  -:94 → 341
+      e.g. payment capture failed for req_995b02c0
+   2  charge failed for <id>
+      12:03:30.000 → 12:07:50.137  -:110 → 368
+      e.g. charge failed for req_62e233a4
+   1  clone failed for ssh://<userinfo>@hooks.example.org:8443/repo.git
+      12:03:10.000                 -:85
+      e.g. clone failed for ssh://***@hooks.example.org:8443/repo.git
+   1  clone failed for https://<userinfo>@hooks.example.org:8443/repo.git
+      12:08:10.137                 -:389
+      e.g. clone failed for https://***:***@hooks.example.org:8443/repo.git
+
+WARN  21 records, 5 groups
+   6  slow query on <str> took <num>
+      12:01:01.000 → 12:08:31.685  -:22 → 396
+      e.g. slow query on 'orders' took 5829s
+   5  login rejected for <email> from <ip>
+      12:00:33.000 → 12:07:17.548  -:12 → 272
+      e.g. login rejected for ***@***.io from d6ef:*:*:*:*:*:*:*
+   4  retrying charge token=<secret> after <num>
+      12:00:45.000 → 12:07:45.411  -:17 → 366
+      e.g. retrying charge token=<secret> after 872ms
+   4  cache unavailable, falling back to database
+      12:02:00.000 → 12:09:30.411  -:48 → 427
+      e.g. cache unavailable, falling back to database
+   2  api key <token> is deprecated
+      12:01:10.000 → 12:06:40.137  -:26 → 205
+      e.g. api key <token> is deprecated
+
+records:  237 in 446 lines, 201 continuation lines
+formats:  json 0  logfmt 0  text 237
+levels:   fatal 1  error 35  warn 21  info 150  debug 30  trace 0  none 0
+time:     2026-03-01T12:00:00.123Z → 2026-03-01T12:09:56.536Z
+          span 9m 56s, 23.4 records/min, 4 untimed
+
+read and parsed 1 file in <ms> ms

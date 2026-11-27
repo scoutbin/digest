@@ -1,0 +1,42 @@
+FATAL  1 record, 1 group
+  1  orders.payments | payment provider unreachable, checkout disabled
+     12:00:05.000                 -:46
+     e.g. orders.payments | payment provider unreachable, checkout disabled
+
+ERROR  4 records, 4 groups
+  1  orders.http | unhandled error while serving GET /api/orders/<num>
+     12:00:02.750                 -:12
+     e.g. orders.http | unhandled error while serving GET /api/orders/42
+  1  orders.http | GET /api/orders/<num> <num> | method=GET
+     path=/api/orders/<num> status=<num>
+     12:00:03.000                 -:21
+     e.g. orders.http | GET /api/orders/42 500 | method=GET path=/api/orders/42
+          status=500
+  1  orders.payments | payment failed for card <card>
+     12:00:04.500                 -:27
+     e.g. orders.payments | payment failed for card **** **** **** ****
+  1  orders.http | POST /api/checkout <num> | method=POST path=/api/checkout
+     status=<num>
+     12:00:04.750                 -:45
+     e.g. orders.http | POST /api/checkout 500 | method=POST path=/api/checkout
+          status=500
+
+WARN  4 records, 2 groups
+  3  orders.payments | payment provider timeout, retrying (attempt <num> of
+     <num>) | attempt=<num>
+     12:00:03.750 → 12:00:04.250  -:24 → 26
+     e.g. orders.payments | payment provider timeout, retrying (attempt 1 of 3)
+          | attempt=1
+  1  orders.http | GET /api/orders/<num> <num> | method=GET
+     path=/api/orders/<num> status=<num>
+     12:00:02.500                 -:11
+     e.g. orders.http | GET /api/orders/999 404 | method=GET
+          path=/api/orders/999 status=404
+
+records:  23 in 48 lines, 23 continuation lines
+formats:  json 0  logfmt 0  text 23
+levels:   fatal 1  error 4  warn 4  info 10  debug 4  trace 0  none 0
+time:     2026-03-01T12:00:00.000Z → 2026-03-01T12:00:05.500Z
+          span 5s, 250.9 records/min, 0 untimed
+
+read and parsed 1 file in <ms> ms

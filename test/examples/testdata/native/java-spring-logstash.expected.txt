@@ -1,0 +1,34 @@
+ERROR  2 records, 2 groups
+  1  payment failed for card <card>
+     08:35:52.995                 -:34
+     e.g. payment failed for card **** **** **** **** @version=1
+          logger_name=orders.payments thread_name=http-nio-8080-exec-6
+          level_value=40000 stack_trace="orders.PaymentException: charge for
+          order 1001 fai...
+  1  Servlet.service() for servlet [dispatcherServlet] in context with path []
+     threw exception [Request processing failed: java.io.UncheckedIOException:
+     daily report failed] with root cause
+     08:35:53.004                 -:37
+     e.g. Servlet.service() for servlet [dispatcherServlet] in context with path
+          [] threw exception [Request processing failed:
+          java.io.UncheckedIOException: daily report failed] with root cause
+          @version=1 l...
+
+WARN  4 records, 2 groups
+  3  payment provider timeout, retrying (attempt <num> of <num>)
+     08:35:52.995                 -:31 → 33
+     e.g. payment provider timeout, retrying (attempt 1 of 3) @version=1
+          logger_name=orders.payments thread_name=http-nio-8080-exec-6
+          level_value=30000
+  1  order <num> not found
+     08:35:52.991                 -:27
+     e.g. order 999 not found @version=1 logger_name=orders.app
+          thread_name=http-nio-8080-exec-5 level_value=30000
+
+records:  41 in 41 lines
+formats:  json 41  logfmt 0  text 0
+levels:   fatal 0  error 2  warn 4  info 29  debug 6  trace 0  none 0
+time:     2026-11-27T08:35:52.035Z → 2026-11-27T08:35:53.039Z
+          span 1s, 2450.2 records/min, 0 untimed
+
+read and parsed 1 file in <ms> ms

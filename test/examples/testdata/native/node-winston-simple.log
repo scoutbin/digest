@@ -1,0 +1,25 @@
+info: starting orders v1.4.2
+debug: config loaded {"dbPool":10,"env":"production","port":8080}
+info: connecting to database {"url":"postgres://app:s3cr3t-pw@db.internal:5432/orders"}
+info: database connected
+info: listening on port 8080
+http: request completed {"method":"GET","status":200,"url":"/health"}
+info: user signed in {"email":"alice@example.com"}
+http: request completed {"method":"POST","status":200,"url":"/login"}
+http: request completed {"method":"GET","status":200,"url":"/orders/1001"}
+info: order created {"orderId":1002}
+http: request completed {"method":"POST","status":201,"url":"/orders"}
+http: request completed {"method":"GET","status":404,"url":"/orders/9999"}
+info: calling payments {"url":"https://payments.example.com/v1/charges?token=sk_live_51HqT9xExampleKey"}
+silly: payments request headers {"authorization":"Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl"}
+warn: payment provider timeout, retrying (attempt 1 of 3)
+warn: payment provider timeout, retrying (attempt 2 of 3)
+warn: payment provider timeout, retrying (attempt 3 of 3)
+error: payment failed for card 4111 1111 1111 1111 payment provider request failed {"cause":{"code":"ECONNREFUSED"},"stack":"Error: payment provider request failed\n    at chargeCard (file:///app/src/story.js:39:10)\n    at route (file:///app/src/story.js:63:14)\n    at Server.<anonymous> (file:///app/src/story.js:88:5)\n    at Server.emit (node:events:514:20)\n    at parserOnIncoming (node:_http_server:1464:12)\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)"}
+http: request completed {"method":"POST","status":500,"url":"/orders/1002/pay"}
+http: request completed {"method":"GET","status":200,"url":"/orders?status=open"}
+error: payment provider unavailable, refusing new orders
+info: received SIGTERM, shutting down
+info: http server closed
+info: database pool closed
+info: shutdown complete

@@ -1,0 +1,32 @@
+2026-03-01 12:00:00.000 INFO  [main] o.app - starting orders v1.4.2
+2026-03-01 12:00:00.250 DEBUG [main] o.app - config loaded: env=production pool.size=10 payments.timeout=2s payments.retries=3
+2026-03-01 12:00:00.500 INFO  [main] o.db - connecting to database postgres://app:s3cr3t-pw@db.internal:5432/orders
+2026-03-01 12:00:00.750 INFO  [main] o.db - database connected, pool size 10
+2026-03-01 12:00:01.000 INFO  [main] o.app - orders v1.4.2 listening on port 8080
+2026-03-01 12:00:01.250 INFO  [main] o.http - GET /health 200
+2026-03-01 12:00:01.500 INFO  [main] o.auth - user signed in: alice@example.com
+2026-03-01 12:00:01.750 INFO  [main] o.http - POST /login 200
+2026-03-01 12:00:02.000 DEBUG [main] o.db - loaded 3 orders
+2026-03-01 12:00:02.250 INFO  [main] o.http - GET /orders 200
+2026-03-01 12:00:02.500 INFO  [main] o.app - order 1001 created for alice@example.com
+2026-03-01 12:00:02.750 INFO  [main] o.http - POST /orders 201
+2026-03-01 12:00:03.000 WARN  [main] o.app - order 999 not found
+2026-03-01 12:00:03.250 INFO  [main] o.http - GET /orders/999 404
+2026-03-01 12:00:03.500 DEBUG [main] o.payments - calling payments https://payments.internal/v1/charges order=1001 token=sk_live_51HqT9xExampleKey
+2026-03-01 12:00:03.750 DEBUG [main] o.payments - payments request header Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl
+2026-03-01 12:00:04.000 WARN  [main] o.payments - payment provider timeout, retrying (attempt 1 of 3)
+2026-03-01 12:00:04.250 WARN  [main] o.payments - payment provider timeout, retrying (attempt 2 of 3)
+2026-03-01 12:00:04.500 WARN  [main] o.payments - payment provider timeout, retrying (attempt 3 of 3)
+2026-03-01 12:00:04.750 ERROR [main] o.payments - payment failed for card 4111 1111 1111 1111
+orders.PaymentException: charge for order 1001 failed
+	at orders.Story.charge(Story.java:117) ~[orders-story-1.4.2.jar:1.4.2]
+	at orders.Story.pay(Story.java:94) [orders-story-1.4.2.jar:1.4.2]
+	at orders.Story.run(Story.java:41) [orders-story-1.4.2.jar:1.4.2]
+	at orders.log4j2.Log4j2Main.main(Log4j2Main.java:7) [orders-log4j2-1.4.2.jar:1.4.2]
+Caused by: java.net.ConnectException: Connection refused
+	at orders.Story.connect(Story.java:122) ~[orders-story-1.4.2.jar:1.4.2]
+	at orders.Story.charge(Story.java:115) ~[orders-story-1.4.2.jar:1.4.2]
+	... 3 more
+2026-03-01 12:00:05.000 INFO  [main] o.http - POST /orders/1001/pay 500
+2026-03-01 12:00:05.250 INFO  [main] o.app - shutting down orders
+2026-03-01 12:00:05.500 INFO  [main] o.app - orders stopped

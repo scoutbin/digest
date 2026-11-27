@@ -1,0 +1,30 @@
+ERROR  2 records, 2 groups
+  1  payment failed for card <card>
+     08:35:55.477                 -:34
+     e.g. payment failed for card **** **** **** **** log={...} process={...}
+          service={...} error={...} ecs={...}
+  1  Servlet.service() for servlet [dispatcherServlet] in context with path []
+     threw exception [Request processing failed: java.io.UncheckedIOException:
+     daily report failed] with root cause
+     08:35:55.486                 -:37
+     e.g. Servlet.service() for servlet [dispatcherServlet] in context with path
+          [] threw exception [Request processing failed:
+          java.io.UncheckedIOException: daily report failed] with root cause
+          log={...} pr...
+
+WARN  4 records, 2 groups
+  3  payment provider timeout, retrying (attempt <num> of <num>)
+     08:35:55.476 → 08:35:55.477  -:31 → 33
+     e.g. payment provider timeout, retrying (attempt 1 of 3) log={...}
+          process={...} service={...} ecs={...}
+  1  order <num> not found
+     08:35:55.472                 -:27
+     e.g. order 999 not found log={...} process={...} service={...} ecs={...}
+
+records:  41 in 41 lines
+formats:  json 41  logfmt 0  text 0
+levels:   fatal 0  error 2  warn 4  info 29  debug 6  trace 0  none 0
+time:     2026-11-27T08:35:54.431Z → 2026-11-27T08:35:55.507Z
+          span 1s, 2286.2 records/min, 0 untimed
+
+read and parsed 1 file in <ms> ms

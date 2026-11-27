@@ -2,8 +2,6 @@
 
 digest turns logs into readable facts. It is built on [spine](https://github.com/scoutbin/spine), which provides the command framework.
 
-Status: early development. The log-processing code is not written yet. The binary currently has only the built-in commands listed below.
-
 ## Install
 
 Homebrew:
@@ -32,7 +30,7 @@ irm https://raw.githubusercontent.com/scoutbin/digest/main/install.ps1 | iex
 
 You can also download an archive from GitHub Releases. Archives are named `digest_<version>_<os>_<arch>.tar.gz` (`.zip` on Windows) and come with `checksums.txt`. Both installers verify the SHA-256 checksum before they install anything.
 
-Run `digest version` to confirm the install.
+Run `digest version` to confirm the install. The command is also available as `dg`.
 
 ### Installer options
 
@@ -53,6 +51,35 @@ Example:
 curl -fsSL https://raw.githubusercontent.com/scoutbin/digest/main/install.sh | DIGEST_VERSION=v0.1.1 sh
 ```
 
+## Usage
+
+```sh
+digest [flags] [path...]
+```
+
+digest reads log files in the order given, in JSON, logfmt or plain text, and prints a summary: how many records there are at each level, when they happened and which warnings, errors and fatals repeat, with a redacted sample and its `path:line`. The output size depends on the number of distinct problems, not on the length of the log.
+
+```sh
+digest app.log
+digest a.log b.log
+kubectl logs web-0 | digest
+digest - extra.log
+digest --json app.log
+digest --fail-on error app.log
+```
+
+- With no path, digest reads stdin. `-` reads stdin too and may appear once. Use `--` before a path that starts with `-` or is named like a command, for example `digest -- version`.
+- Flags may come before or after paths.
+- `--fail-on <level>` exits 1 when a record is at or above `fatal`, `error`, `warn`, `info`, `debug` or `trace`. The summary is still printed to stdout, followed by a `fail:` line on stderr.
+- `--json` prints the same facts as JSON.
+- On a terminal, progress is shown on stderr. Pipes and `--json` stay quiet.
+
+Exit codes: 0 for a summary, 1 when `--fail-on` triggers, 2 for a usage error, a missing or unreadable path, or a read error. stdout is empty on exit 2.
+
+### Redaction
+
+Samples and templates are redacted: IP addresses, emails, phone numbers, IBANs, cards, tokens and values under credential or personal-data keys are masked. A secret written as a plain short word in free text, such as `logged in with hunter2`, is not recognised. In free text, an unquoted value under a sensitive key ends at the first whitespace, so `password: correct horse battery` masks only `correct`. It also ends before a `,`, `;` or `&` that starts another `key=value` or `key:value` pair, when the value before it has no `=` or `:`. In a URL query value, `&` and `#` also end it. Closing `)`, `]` or `}` at the end of the value can be cut off too, while the net count of their bracket kind over the whole value (closers minus openers) is above zero and a bracket of that kind is still open before the key. Each cut uses up one such open bracket. A `,` or `;` right after the cut closers is left out of the mask with them. Under an `authorization` key, a credential of ASCII letters only and at most 20 characters, as in `Authorization: hunter retry`, is read as a scheme and stays visible. A bracketed key such as `user[password]=hunter2`, as in Rails and PHP form parameters, is not recognised as a sensitive key. Class names that contain a credential word, such as `c.e.s.web.AuthController`, are still masked. A sensitive word anywhere in a dotted key, logger names included, masks the value, so `com.example.shop.auth.LoginListener : Login rejected` masks the first message word. Named binds without a sigil, such as `param_1=hunter2`, are not recognised. digest reduces exposure but is not a data-loss-prevention tool.
+
 ## Commands
 
 - `digest version` prints the version, commit, build time, OS and architecture. The first line looks like `digest v0.1.1`. Add `--json` for machine-readable output.
@@ -62,7 +89,7 @@ curl -fsSL https://raw.githubusercontent.com/scoutbin/digest/main/install.sh | D
 
 Global flags: `--version`, `--json`, `--no-color` (also set by the `NO_COLOR` environment variable), and `-h` or `--help`.
 
-Exit codes: 0 for success, 1 when `check` finds an update, 2 for any other error.
+Exit codes for commands: 0 for success, 1 when `check` finds an update, 2 for any other error.
 
 ## GitHub Action
 
@@ -85,6 +112,24 @@ The ref after `@` selects the action code, not the installed version. If you lea
 | `token`       | `github.token`              | Token for the release lookup                    |
 
 Outputs: `version` (the installed tag) and `path` (the path to the executable).
+
+## Examples
+
+`examples/<lang>/` holds real programs for node, python, dotnet, java and go. Each logs through the stacks people use, and each runs in a Docker image that takes a stack name. The captured logs and digest's expected output are committed in `test/examples/testdata/native/`. [SPEC.md](SPEC.md) section 13 lists the stacks.
+
+Recapture the logs (needs Docker):
+
+```sh
+scripts/capture-examples.sh [-o DIR] [lang...]
+```
+
+Regenerate the expected output from the committed logs:
+
+```sh
+go test ./test/examples -run TestNativeGoldens -update
+```
+
+`scripts/check-examples.sh` recaptures into a temp dir and checks that counts, formats, levels and groups still match the goldens. Normal CI needs only Go.
 
 ## Feedback
 

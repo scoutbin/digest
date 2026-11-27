@@ -1,0 +1,22 @@
+FATAL  1 record, 1 group
+  1  payment provider unavailable, refusing new orders
+     12:00:05.250                 -:21
+     e.g. payment provider unavailable, refusing new orders
+
+ERROR  1 record, 1 group
+  1  payment failed for card <card>
+     12:00:04.500                 -:18
+     e.g. payment failed for card **** **** **** **** err={...}
+
+WARN  3 records, 1 group
+  3  payment provider timeout, retrying (attempt <num> of <num>)
+     12:00:03.750 → 12:00:04.250  -:15 → 17
+     e.g. payment provider timeout, retrying (attempt 1 of 3)
+
+records:  25 in 25 lines
+formats:  json 25  logfmt 0  text 0
+levels:   fatal 1  error 1  warn 3  info 18  debug 1  trace 1  none 0
+time:     2026-03-01T12:00:00.250Z → 2026-03-01T12:00:06.250Z
+          span 6s, 250.0 records/min, 0 untimed
+
+read and parsed 1 file in <ms> ms

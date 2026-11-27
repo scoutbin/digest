@@ -1,0 +1,8 @@
+console
+console-singleline
+console-json
+systemd
+serilog-console
+serilog-clef
+console-crash
+custom

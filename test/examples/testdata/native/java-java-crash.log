@@ -1,0 +1,28 @@
+Mar 01, 2026 12:00:00 PM orders.Story start
+INFO: starting orders v1.4.2
+Mar 01, 2026 12:00:00 PM orders.Story start
+FINE: config loaded: env=production pool.size=10 payments.timeout=2s payments.retries=3
+Mar 01, 2026 12:00:00 PM orders.Story connectDatabase
+INFO: connecting to database postgres://app:s3cr3t-pw@db.internal:5432/orders
+Mar 01, 2026 12:00:00 PM orders.Story connectDatabase
+INFO: database connected, pool size 10
+Mar 01, 2026 12:00:01 PM orders.Story pay
+FINE: calling payments https://payments.internal/v1/charges order=1001 token=sk_live_51HqT9xExampleKey
+Mar 01, 2026 12:00:01 PM orders.Story pay
+FINE: payments request header Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl
+Mar 01, 2026 12:00:01 PM orders.Story pay
+WARNING: payment provider timeout, retrying (attempt 1 of 3)
+Mar 01, 2026 12:00:01 PM orders.Story pay
+WARNING: payment provider timeout, retrying (attempt 2 of 3)
+Mar 01, 2026 12:00:02 PM orders.Story pay
+WARNING: payment provider timeout, retrying (attempt 3 of 3)
+Exception in thread "main" java.lang.IllegalStateException: payments unavailable, refusing to start
+	at orders.jul.CrashMain.main(CrashMain.java:15)
+Caused by: orders.PaymentException: charge for order 1001 failed
+	at orders.Story.charge(Story.java:117)
+	at orders.Story.pay(Story.java:94)
+	at orders.jul.CrashMain.main(CrashMain.java:13)
+Caused by: java.net.ConnectException: Connection refused
+	at orders.Story.connect(Story.java:122)
+	at orders.Story.charge(Story.java:115)
+	... 2 more

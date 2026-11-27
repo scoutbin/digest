@@ -1,0 +1,23 @@
+FATAL  1 record, 1 group
+  1  Orders.Startup[12] payment provider unavailable, checkout disabled
+     -:54
+     e.g. Orders.Startup[12] payment provider unavailable, checkout disabled
+
+ERROR  1 record, 1 group
+  1  Orders.Api[11] payment failed for card <card>
+     -:41
+     e.g. Orders.Api[11] payment failed for card **** **** **** ****
+
+WARN  3 records, 1 group
+  3  Orders.Payments[10] payment provider timeout, retrying (attempt <num> of
+     <num>)
+     -:35 → 39
+     e.g. Orders.Payments[10] payment provider timeout, retrying (attempt 1 of
+          3)
+
+records:  25 in 59 lines, 34 continuation lines
+formats:  json 0  logfmt 0  text 25
+levels:   fatal 1  error 1  warn 3  info 17  debug 3  trace 0  none 0
+time:     no timestamps
+
+read and parsed 1 file in <ms> ms

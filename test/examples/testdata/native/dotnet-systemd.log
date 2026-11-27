@@ -1,0 +1,25 @@
+<6>Microsoft.Hosting.Lifetime[14] Now listening on: http://127.0.0.1:8080
+<6>Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+<6>Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+<6>Microsoft.Hosting.Lifetime[0] Content root path: /app
+<6>Orders.Startup[1] orders v1.4.2 listening on 8080
+<7>Orders.Startup[2] configuration loaded: environment Production, payment timeout 30s, max retries 3
+<6>Orders.Database[3] connecting to database postgres://app:s3cr3t-pw@db.internal:5432/orders
+<6>Orders.Requests[4] GET /health responded 200
+<6>Orders.Auth[5] user alice@example.com signed in
+<6>Orders.Requests[4] POST /sessions responded 200
+<6>Orders.Requests[4] GET /orders/1001 responded 200
+<6>Orders.Api[6] order 1002 created: 2 x sku-1
+<6>Orders.Requests[4] POST /orders responded 201
+<7>Orders.Api[7] order 9999 not found
+<6>Orders.Requests[4] GET /orders/9999 responded 404
+<6>Orders.Payments[8] calling payments https://payments.internal/v1/charges?token=sk_live_51HqT9xExampleKey
+<7>Orders.Payments[9] payments request header Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl
+<4>Orders.Payments[10] payment provider timeout, retrying (attempt 1 of 3)
+<4>Orders.Payments[10] payment provider timeout, retrying (attempt 2 of 3)
+<4>Orders.Payments[10] payment provider timeout, retrying (attempt 3 of 3)
+<3>Orders.Api[11] payment failed for card 4111 1111 1111 1111 Orders.PaymentFailedException: payment failed for card 4111 1111 1111 1111  ---> System.Net.Http.HttpRequestException: Connection refused (payments.internal:443) while charging order 1002  ---> System.Net.Sockets.SocketException (111): Connection refused    --- End of inner exception stack trace ---    at Orders.PaymentsClient.Send(Int32 orderId) in /src/PaymentsClient.cs:line 36    at Orders.PaymentsClient.Charge(Int32 orderId, String cardNumber) in /src/PaymentsClient.cs:line 27    --- End of inner exception stack trace ---    at Orders.PaymentsClient.Charge(Int32 orderId, String cardNumber) in /src/PaymentsClient.cs:line 31    at Orders.OrdersApi.<>c__DisplayClass1_0.<MapOrders>b__4(Int32 id, PaymentRequest request, PaymentsClient payments) in /src/OrdersApi.cs:line 58
+<6>Orders.Requests[4] POST /orders/1002/payments responded 500
+<2>Orders.Startup[12] payment provider unavailable, checkout disabled
+<6>Orders.Startup[13] shutting down gracefully
+<6>Microsoft.Hosting.Lifetime[0] Application is shutting down...

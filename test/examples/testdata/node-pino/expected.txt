@@ -1,0 +1,60 @@
+FATAL  2 records, 2 groups
+   1  payment reconciliation aborted on <id> for card <card>
+      12:10:02.000                 -:403
+      e.g. payment reconciliation aborted on worker-queue-03fb32ee1-r8vmh for
+           card ****-****-****-****-*** pid=173 hostname=billing-2cdde2a29-vaawc
+           billingAddress=<personal> password="" version=1.2.3 exitCode...
+   1  failed to fetch config from
+      https://<userinfo>@hooks.example.org:8443/repo.git
+      -:408
+      e.g. failed to fetch config from
+           https://***:***@hooks.example.org:8443/repo.git
+
+ERROR  48 records, 3 groups
+  40  request errored
+      12:07:10.000 → 12:07:49.443  -:264 → 327
+      e.g. request errored pid=391 hostname=worker-queue-17720fc2b-dpvze
+           req={...} res={...} responseTime=169 err={...}
+   6  upstream timeout calling <ip> after <num>
+      12:02:00.000 → 12:07:05.185  -:73 → 261
+      e.g. upstream timeout calling 228:*:*:*:*:*:*:* after 9470s pid=429
+           hostname=worker-queue-659a4e0fa-yczd0 remoteAddress=35.*.*.*
+           authorization="Bearer ***" upstreamHost=billing.internal attempt=3
+           refres...
+   2  clone failed for https://<userinfo>@hooks.example.org:8443/repo.git
+      12:03:20.000 → 12:08:20.037  -:122 → 347
+      e.g. clone failed for https://***@hooks.example.org:8443/repo.git pid=969
+           hostname=worker-queue-7090061d2-x80t0 durationMs=843 err={...}
+
+WARN  34 records, 5 groups
+  12  request completed
+      12:00:15.000 → 12:08:52.407  -:10 → 367
+      e.g. request completed pid=730 hostname=billing-9100b02f8-izwhb req={...}
+           res={...} responseTime=24
+   8  slow request GET /api/v1/users/<num>/orders/<id>?page=<num> took <num>
+      12:00:35.000 → 12:08:45.259  -:23 → 362
+      e.g. slow request GET /api/v1/users/10681/orders/req_1edd435c?page=41 took
+           2863.8 pid=569 hostname=web-4ce571104-waxpd statusCode=200
+           clientIp=173.*.*.* userEmail=***@***.io phone=+31*** version=1.2.3
+   5  login rejected for <email> from <ip>
+      12:00:33.000 → 12:07:17.148  -:20 → 275
+      e.g. login rejected for ***@***.io from 107.*.*.* pid=489
+           hostname=web-00bc2b742-ygwsc reason="unknown user"
+   5  slow database query on <str> took <num> in tx <id>
+      12:00:50.000 → 12:08:10.148  -:31 → 341
+      e.g. slow database query on 'user lookup' took 6959KB in tx
+           D646BE21-BC17-C2AD-05CF-CB1B4A864FBF pid=900
+           hostname=web-8e1748aeb-7y31g city=Zürich query="SELECT o.id, o.total
+           FROM orders o JOIN customers...
+   4  payment declined for <email> card <card>
+      12:01:20.000 → 12:08:20.111  -:49 → 348
+      e.g. payment declined for ***@***.nl card ************* pid=170
+           hostname=worker-queue-1ae32e934-bg8zx orderId=6024
+
+records:  404 in 419 lines, 13 continuation lines
+formats:  json 403  logfmt 0  text 1
+levels:   fatal 2  error 48  warn 34  info 320  debug 0  trace 0  none 0
+time:     2026-03-01T12:00:00.000Z → 2026-03-01T12:10:02.000Z
+          span 10m 2s, 40.2 records/min, 1 untimed
+
+read and parsed 1 file in <ms> ms

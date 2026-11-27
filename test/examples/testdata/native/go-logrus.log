@@ -1,0 +1,31 @@
+time="2026-03-01T12:00:00Z" level=info msg="starting service" component=app service=orders version=1.4.2
+time="2026-03-01T12:00:00Z" level=debug msg="config loaded" component=app env=production log_level=debug port=8080
+time="2026-03-01T12:00:00Z" level=info msg="connecting to database" component=db url="postgres://app:s3cr3t-pw@db.internal:5432/orders"
+time="2026-03-01T12:00:00Z" level=info msg="database connected" component=db pool_size=10
+time="2026-03-01T12:00:01Z" level=debug msg="migrations up to date" component=db version=17
+time="2026-03-01T12:00:01Z" level=info msg=listening component=http port=8080
+time="2026-03-01T12:00:01Z" level=debug msg="request started" component=http method=GET path=/healthz
+time="2026-03-01T12:00:01Z" level=info msg="request completed" component=http method=GET path=/healthz status=200
+time="2026-03-01T12:00:02Z" level=debug msg="request started" component=http method=POST path=/login
+time="2026-03-01T12:00:02Z" level=info msg="user signed in" component=auth email=alice@example.com
+time="2026-03-01T12:00:02Z" level=info msg="request completed" component=http method=POST path=/login status=200
+time="2026-03-01T12:00:02Z" level=debug msg="request started" component=http method=POST path=/orders
+time="2026-03-01T12:00:03Z" level=info msg="order created" component=orders order_id=42
+time="2026-03-01T12:00:03Z" level=info msg="request completed" component=http method=POST path=/orders status=201
+time="2026-03-01T12:00:03Z" level=debug msg="request started" component=http method=GET path=/orders/42
+time="2026-03-01T12:00:03Z" level=info msg="request completed" component=http method=GET path=/orders/42 status=200
+time="2026-03-01T12:00:04Z" level=debug msg="request started" component=http method=GET path=/orders/999
+time="2026-03-01T12:00:04Z" level=debug msg="order not found" component=orders order_id=999
+time="2026-03-01T12:00:04Z" level=info msg="request completed" component=http method=GET path=/orders/999 status=404
+time="2026-03-01T12:00:04Z" level=debug msg="request started" component=http method=POST path=/orders/42/pay
+time="2026-03-01T12:00:05Z" level=debug msg="calling payments" authorization="Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl" component=payments url="http://127.0.0.1:1/v1/charges?token=sk_live_51HqT9xExampleKey"
+time="2026-03-01T12:00:05Z" level=warning msg="payment provider timeout, retrying (attempt 1 of 3)" component=payments
+time="2026-03-01T12:00:05Z" level=warning msg="payment provider timeout, retrying (attempt 2 of 3)" component=payments
+time="2026-03-01T12:00:05Z" level=warning msg="payment provider timeout, retrying (attempt 3 of 3)" component=payments
+time="2026-03-01T12:00:06Z" level=error msg="payment failed for card 4111 1111 1111 1111" component=payments error="charge order 42: Post \"http://127.0.0.1:1/v1/charges?token=sk_live_51HqT9xExampleKey\": dial tcp 127.0.0.1:1: connect: connection refused"
+time="2026-03-01T12:00:06Z" level=info msg="request completed" component=http method=POST path=/orders/42/pay status=500
+time="2026-03-01T12:00:06Z" level=debug msg="request started" component=http method=GET path=/orders
+time="2026-03-01T12:00:06Z" level=info msg="request completed" component=http method=GET path=/orders status=200
+time="2026-03-01T12:00:07Z" level=info msg="shutting down" component=app
+time="2026-03-01T12:00:07Z" level=info msg="metrics flushed" component=app pending=0
+time="2026-03-01T12:00:07Z" level=info msg="server stopped" component=app

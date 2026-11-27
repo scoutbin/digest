@@ -1,0 +1,11 @@
+{
+  "name": "digest-example-node",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "dependencies": {
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "winston": "3.19.0"
+  }
+}

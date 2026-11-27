@@ -1,0 +1,27 @@
+FATAL  1 record, 1 group
+  1  payment provider unavailable, checkout disabled
+     08:35:36.196                 -:23
+     e.g. payment provider unavailable, checkout disabled EventId=12
+          Category=Orders.Startup State={...}
+
+ERROR  1 record, 1 group
+  1  payment failed for card <card>
+     08:35:36.178                 -:21
+     e.g. payment failed for card **** **** **** **** EventId=11
+          Category=Orders.Api Exception="Orders.PaymentFailedException: payment
+          failed for card **** **** **** ****\n --->
+          System.Net.Http.HttpRequestEx...
+
+WARN  3 records, 1 group
+  3  payment provider timeout, retrying (attempt <num> of <num>)
+     08:35:36.176                 -:18 → 20
+     e.g. payment provider timeout, retrying (attempt 1 of 3) EventId=10
+          Category=Orders.Payments State={...}
+
+records:  25 in 25 lines
+formats:  json 25  logfmt 0  text 0
+levels:   fatal 1  error 1  warn 3  info 17  debug 3  trace 0  none 0
+time:     2026-11-27T08:35:36.054Z → 2026-11-27T08:35:36.199Z
+          span 0.145s, 10344.8 records/min, 0 untimed
+
+read and parsed 1 file in <ms> ms

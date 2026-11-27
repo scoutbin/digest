@@ -1,0 +1,25 @@
+{"level":30,"time":1772366400250,"msg":"starting orders v1.4.2"}
+{"level":20,"time":1772366400500,"env":"production","port":8080,"dbPool":10,"msg":"config loaded"}
+{"level":30,"time":1772366400750,"url":"postgres://app:s3cr3t-pw@db.internal:5432/orders","msg":"connecting to database"}
+{"level":30,"time":1772366401000,"msg":"database connected"}
+{"level":30,"time":1772366401250,"msg":"listening on port 8080"}
+{"level":30,"time":1772366401500,"req":{"id":1,"method":"GET","url":"/health"},"res":{"statusCode":200},"msg":"request completed"}
+{"level":30,"time":1772366401750,"email":"alice@example.com","msg":"user signed in"}
+{"level":30,"time":1772366402000,"req":{"id":2,"method":"POST","url":"/login"},"res":{"statusCode":200},"msg":"request completed"}
+{"level":30,"time":1772366402250,"req":{"id":3,"method":"GET","url":"/orders/1001"},"res":{"statusCode":200},"msg":"request completed"}
+{"level":30,"time":1772366402500,"orderId":1002,"msg":"order created"}
+{"level":30,"time":1772366402750,"req":{"id":4,"method":"POST","url":"/orders"},"res":{"statusCode":201},"msg":"request completed"}
+{"level":30,"time":1772366403000,"req":{"id":5,"method":"GET","url":"/orders/9999"},"res":{"statusCode":404},"msg":"request completed"}
+{"level":30,"time":1772366403250,"url":"https://payments.example.com/v1/charges?token=sk_live_51HqT9xExampleKey","msg":"calling payments"}
+{"level":10,"time":1772366403500,"authorization":"Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl","msg":"payments request headers"}
+{"level":40,"time":1772366403750,"msg":"payment provider timeout, retrying (attempt 1 of 3)"}
+{"level":40,"time":1772366404000,"msg":"payment provider timeout, retrying (attempt 2 of 3)"}
+{"level":40,"time":1772366404250,"msg":"payment provider timeout, retrying (attempt 3 of 3)"}
+{"level":50,"time":1772366404500,"err":{"type":"Error","message":"payment provider request failed: connect ECONNREFUSED 10.20.0.7:443","stack":"Error: payment provider request failed\n    at chargeCard (file:///app/src/story.js:39:10)\n    at route (file:///app/src/story.js:63:14)\n    at Server.<anonymous> (file:///app/src/story.js:88:5)\n    at Server.emit (node:events:514:20)\n    at parserOnIncoming (node:_http_server:1464:12)\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)\ncaused by: Error: connect ECONNREFUSED 10.20.0.7:443\n    at chargeCard (file:///app/src/story.js:36:31)\n    at route (file:///app/src/story.js:63:14)\n    at Server.<anonymous> (file:///app/src/story.js:88:5)\n    at Server.emit (node:events:514:20)\n    at parserOnIncoming (node:_http_server:1464:12)\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)"},"msg":"payment failed for card 4111 1111 1111 1111"}
+{"level":30,"time":1772366404750,"req":{"id":6,"method":"POST","url":"/orders/1002/pay"},"res":{"statusCode":500},"err":{"type":"Error","message":"failed with status code 500","stack":"Error: failed with status code 500\n    at onResFinished (/app/node_modules/.pnpm/pino-http@11.0.0/node_modules/pino-http/logger.js:115:39)\n    at ServerResponse.onResponseComplete (/app/node_modules/.pnpm/pino-http@11.0.0/node_modules/pino-http/logger.js:178:14)\n    at ServerResponse.emit (node:events:526:24)\n    at onFinish (node:_http_outgoing:1275:10)\n    at afterWrite (node:internal/streams/writable:749:5)\n    at afterWriteTick (node:internal/streams/writable:735:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)"},"msg":"request errored"}
+{"level":30,"time":1772366405000,"req":{"id":7,"method":"GET","url":"/orders?status=open"},"res":{"statusCode":200},"msg":"request completed"}
+{"level":60,"time":1772366405250,"msg":"payment provider unavailable, refusing new orders"}
+{"level":30,"time":1772366405500,"msg":"received SIGTERM, shutting down"}
+{"level":30,"time":1772366405750,"msg":"http server closed"}
+{"level":30,"time":1772366406000,"msg":"database pool closed"}
+{"level":30,"time":1772366406250,"msg":"shutdown complete"}

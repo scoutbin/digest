@@ -1,0 +1,19 @@
+ERROR  1 record, 1 group
+  1  payments > payment failed for card <card> {err=charge order <num>: Post
+     <str>: dial tcp <ip>: connect: connection refused}
+     -:25
+     e.g. payments > payment failed for card **** **** **** **** {err=charge
+          order 42: Post "http://127.*.*.*:1/v1/charges?token=<secret>": dial
+          tcp 127.*.*.*:1: connect: connection refused}
+
+WARN  3 records, 1 group
+  3  payments > payment provider timeout, retrying (attempt <num> of <num>)
+     -:22 → 24
+     e.g. payments > payment provider timeout, retrying (attempt 1 of 3)
+
+records:  31 in 31 lines
+formats:  json 0  logfmt 0  text 31
+levels:   fatal 0  error 1  warn 3  info 16  debug 11  trace 0  none 0
+time:     no timestamps
+
+read and parsed 1 file in <ms> ms

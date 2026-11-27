@@ -1,0 +1,28 @@
+FATAL  1 record, 1 group
+  1  payment provider unavailable, checkout disabled
+     12:00:02.750                 -:23
+     e.g. payment provider unavailable, checkout disabled EventId={...}
+          SourceContext=Orders.Startup
+
+ERROR  1 record, 1 group
+  1  payment failed for card {CardNumber}
+     12:00:02.500                 -:21
+     e.g. payment failed for card {CardNumber}
+          @x="Orders.PaymentFailedException: payment failed for card **** ****
+          **** ****\n ---> System.Net.Http.HttpRequestException: Connection
+          refused (payments.interna...
+
+WARN  3 records, 1 group
+  3  payment provider timeout, retrying (attempt {Attempt} of {MaxAttempts})
+     12:00:02.125 → 12:00:02.375  -:18 → 20
+     e.g. payment provider timeout, retrying (attempt {Attempt} of
+          {MaxAttempts}) Attempt=1 MaxAttempts=3 EventId={...}
+          SourceContext=Orders.Payments RequestPath=/orders/1002/payments
+
+records:  25 in 25 lines
+formats:  json 25  logfmt 0  text 0
+levels:   fatal 1  error 1  warn 3  info 17  debug 3  trace 0  none 0
+time:     2026-03-01T12:00:00.000Z → 2026-03-01T12:00:03.000Z
+          span 3s, 500.0 records/min, 0 untimed
+
+read and parsed 1 file in <ms> ms

@@ -1,0 +1,23 @@
+{"version": "1.4.2", "event": "starting orders service v1.4.2", "level": "info", "timestamp": "2026-03-01T12:00:00Z"}
+{"event": "config loaded from /etc/orders/config.yaml: env=production pool_size=10 payments_timeout=5s", "level": "debug", "timestamp": "2026-03-01T12:00:00.250000Z"}
+{"port": 8080, "event": "listening on port 8080", "level": "info", "timestamp": "2026-03-01T12:00:00.500000Z"}
+{"method": "GET", "path": "/health", "status": 200, "event": "GET /health 200", "level": "info", "timestamp": "2026-03-01T12:00:00.750000Z"}
+{"user": "alice@example.com", "event": "user signed in: alice@example.com", "level": "info", "timestamp": "2026-03-01T12:00:01Z"}
+{"method": "POST", "path": "/api/login", "status": 200, "event": "POST /api/login 200", "level": "info", "timestamp": "2026-03-01T12:00:01.250000Z"}
+{"event": "connecting to postgres://app:s3cr3t-pw@db.internal:5432/orders", "level": "debug", "timestamp": "2026-03-01T12:00:01.500000Z"}
+{"event": "database connection established", "level": "info", "timestamp": "2026-03-01T12:00:01.750000Z"}
+{"method": "GET", "path": "/api/orders", "status": 200, "event": "GET /api/orders 200", "level": "info", "timestamp": "2026-03-01T12:00:02Z"}
+{"method": "POST", "path": "/api/orders", "status": 201, "event": "POST /api/orders 201", "level": "info", "timestamp": "2026-03-01T12:00:02.250000Z"}
+{"method": "GET", "path": "/api/orders/999", "status": 404, "event": "GET /api/orders/999 404", "level": "warning", "timestamp": "2026-03-01T12:00:02.500000Z"}
+{"event": "unhandled error while serving GET /api/orders/42", "level": "error", "timestamp": "2026-03-01T12:00:02.750000Z", "exception": [{"exc_type": "KeyError", "exc_value": "'status'", "exc_notes": [], "syntax_error": null, "is_cause": false, "frames": [{"filename": "/srv/orders/story.py", "lineno": 105, "name": "serve", "locals": {"story": "Story()"}}, {"filename": "/srv/orders/story.py", "lineno": 53, "name": "find_order", "locals": {"self": "Story()", "order_id": "'42'", "order": "{}"}}], "is_group": false, "exceptions": []}]}
+{"method": "GET", "path": "/api/orders/42", "status": 500, "event": "GET /api/orders/42 500", "level": "error", "timestamp": "2026-03-01T12:00:03Z"}
+{"event": "calling payments api with token=sk_live_51HqT9xExampleKey", "level": "debug", "timestamp": "2026-03-01T12:00:03.250000Z"}
+{"event": "request headers: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGljZSJ9.c2lnbmF0dXJl", "level": "debug", "timestamp": "2026-03-01T12:00:03.500000Z"}
+{"attempt": 1, "event": "payment provider timeout, retrying (attempt 1 of 3)", "level": "warning", "timestamp": "2026-03-01T12:00:03.750000Z"}
+{"attempt": 2, "event": "payment provider timeout, retrying (attempt 2 of 3)", "level": "warning", "timestamp": "2026-03-01T12:00:04Z"}
+{"attempt": 3, "event": "payment provider timeout, retrying (attempt 3 of 3)", "level": "warning", "timestamp": "2026-03-01T12:00:04.250000Z"}
+{"event": "payment failed for card 4111 1111 1111 1111", "level": "error", "timestamp": "2026-03-01T12:00:04.500000Z", "exception": [{"exc_type": "PaymentError", "exc_value": "payment failed for card 4111 1111 1111 1111", "exc_notes": [], "syntax_error": null, "is_cause": false, "frames": [{"filename": "/srv/orders/story.py", "lineno": 79, "name": "checkout", "locals": {"self": "Story()"}}, {"filename": "/srv/orders/story.py", "lineno": 75, "name": "charge", "locals": {"self": "Story()", "attempt": "3"}}], "is_group": false, "exceptions": []}, {"exc_type": "ConnectionRefusedError", "exc_value": "[Errno 111] Connection refused", "exc_notes": [], "syntax_error": null, "is_cause": true, "frames": [{"filename": "/srv/orders/story.py", "lineno": 73, "name": "charge", "locals": {"self": "Story()", "attempt": "3"}}, {"filename": "/srv/orders/story.py", "lineno": 91, "name": "_connect_provider", "locals": {"self": "Story()"}}], "is_group": false, "exceptions": []}]}
+{"method": "POST", "path": "/api/checkout", "status": 500, "event": "POST /api/checkout 500", "level": "error", "timestamp": "2026-03-01T12:00:04.750000Z"}
+{"event": "payment provider unreachable, checkout disabled", "level": "critical", "timestamp": "2026-03-01T12:00:05Z"}
+{"event": "received SIGTERM, shutting down gracefully", "level": "info", "timestamp": "2026-03-01T12:00:05.250000Z"}
+{"event": "shutdown complete", "level": "info", "timestamp": "2026-03-01T12:00:05.500000Z"}

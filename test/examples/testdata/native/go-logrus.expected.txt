@@ -1,0 +1,20 @@
+ERROR  1 record, 1 group
+  1  payment failed for card <card>
+     12:00:06.000                 -:25
+     e.g. payment failed for card **** **** **** **** component=payments
+          error="charge order 42: Post
+          \"http://127.*.*.*:1/v1/charges?token=<secret>\": dial tcp
+          127.*.*.*:1: connect: connection refused"
+
+WARN  3 records, 1 group
+  3  payment provider timeout, retrying (attempt <num> of <num>)
+     12:00:05.000                 -:22 → 24
+     e.g. payment provider timeout, retrying (attempt 1 of 3) component=payments
+
+records:  31 in 31 lines
+formats:  json 0  logfmt 31  text 0
+levels:   fatal 0  error 1  warn 3  info 16  debug 11  trace 0  none 0
+time:     2026-03-01T12:00:00.000Z → 2026-03-01T12:00:07.000Z
+          span 7s, 265.7 records/min, 0 untimed
+
+read and parsed 1 file in <ms> ms

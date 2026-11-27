@@ -1,0 +1,31 @@
+2026/11/27 08:35:41 starting service service=orders version=1.4.2
+2026/11/27 08:35:41 DEBUG: config loaded env=production port=8080 log_level=debug
+2026/11/27 08:35:41 connecting to database url=postgres://app:s3cr3t-pw@db.internal:5432/orders
+2026/11/27 08:35:41 database connected pool_size=10
+2026/11/27 08:35:41 DEBUG: migrations up to date version=17
+2026/11/27 08:35:41 listening port=8080
+2026/11/27 08:35:41 DEBUG: request started method=GET path=/healthz
+2026/11/27 08:35:41 request completed method=GET path=/healthz status=200
+2026/11/27 08:35:41 DEBUG: request started method=POST path=/login
+2026/11/27 08:35:41 user signed in email=alice@example.com
+2026/11/27 08:35:41 request completed method=POST path=/login status=200
+2026/11/27 08:35:41 DEBUG: request started method=POST path=/orders
+2026/11/27 08:35:41 order created order_id=42
+2026/11/27 08:35:41 request completed method=POST path=/orders status=201
+2026/11/27 08:35:41 DEBUG: request started method=GET path=/orders/42
+2026/11/27 08:35:41 request completed method=GET path=/orders/42 status=200
+2026/11/27 08:35:41 DEBUG: request started method=GET path=/orders/999
+2026/11/27 08:35:41 DEBUG: order not found order_id=999
+2026/11/27 08:35:41 request completed method=GET path=/orders/999 status=404
+2026/11/27 08:35:41 DEBUG: request started method=POST path=/orders/42/pay
+2026/11/27 08:35:41 DEBUG: calling payments url=http://127.0.0.1:1/v1/charges?token=sk_live_51HqT9xExampleKey authorization=Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl
+2026/11/27 08:35:41 WARN: payment provider timeout, retrying (attempt 1 of 3)
+2026/11/27 08:35:41 WARN: payment provider timeout, retrying (attempt 2 of 3)
+2026/11/27 08:35:41 WARN: payment provider timeout, retrying (attempt 3 of 3)
+2026/11/27 08:35:41 ERROR: payment failed for card 4111 1111 1111 1111: charge order 42: Post "http://127.0.0.1:1/v1/charges?token=sk_live_51HqT9xExampleKey": dial tcp 127.0.0.1:1: connect: connection refused
+2026/11/27 08:35:41 request completed method=POST path=/orders/42/pay status=500
+2026/11/27 08:35:41 DEBUG: request started method=GET path=/orders
+2026/11/27 08:35:41 request completed method=GET path=/orders status=200
+2026/11/27 08:35:41 shutting down
+2026/11/27 08:35:41 metrics flushed pending=0
+2026/11/27 08:35:41 server stopped

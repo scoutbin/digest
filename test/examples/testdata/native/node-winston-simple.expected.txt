@@ -1,0 +1,22 @@
+ERROR  2 records, 2 groups
+  1  payment failed for card <card> payment provider request failed
+     {"cause":{"code":<str>},"stack":<str>}
+     -:18
+     e.g. payment failed for card **** **** **** **** payment provider request
+          failed {"cause":{"code":"ECONNREFUSED"},"stack":"Error: payment
+          provider request failed\n at chargeCard (file:///app/src/stor...
+  1  payment provider unavailable, refusing new orders
+     -:21
+     e.g. payment provider unavailable, refusing new orders
+
+WARN  3 records, 1 group
+  3  payment provider timeout, retrying (attempt <num> of <num>)
+     -:15 → 17
+     e.g. payment provider timeout, retrying (attempt 1 of 3)
+
+records:  25 in 25 lines
+formats:  json 0  logfmt 0  text 25
+levels:   fatal 0  error 2  warn 3  info 18  debug 1  trace 1  none 0
+time:     no timestamps
+
+read and parsed 1 file in <ms> ms

@@ -1,0 +1,68 @@
+DEBUG:asyncio:Using selector: EpollSelector
+INFO:     Started server process [6]
+INFO:     Waiting for application startup.
+INFO:orders:starting orders service v1.4.2
+DEBUG:orders.config:config loaded from /etc/orders/config.yaml: env=production pool_size=10 payments_timeout=5s
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8080 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50001 - "GET /health HTTP/1.1" 200 OK
+INFO:orders.auth:user signed in: alice@example.com
+INFO:     127.0.0.1:50002 - "POST /api/login HTTP/1.1" 200 OK
+DEBUG:orders.db:connecting to postgres://app:s3cr3t-pw@db.internal:5432/orders
+INFO:orders.db:database connection established
+INFO:     127.0.0.1:50003 - "GET /api/orders HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50004 - "POST /api/orders HTTP/1.1" 201 Created
+INFO:     127.0.0.1:50005 - "GET /api/orders/999 HTTP/1.1" 404 Not Found
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.15/site-packages/uvicorn/protocols/http/h11_impl.py", line 411, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.15/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/orders/stacks/uvicorn.py", line 35, in __call__
+    status = self.handle(scope["method"], scope["path"])
+  File "/srv/orders/stacks/uvicorn.py", line 61, in handle
+    return 200 if self.story.find_order(path.removeprefix("/api/orders/")) else 404
+                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/orders/story.py", line 53, in find_order
+    return None if order is None else order["status"]
+                                      ~~~~~^^^^^^^^^^
+KeyError: 'status'
+INFO:     127.0.0.1:50006 - "GET /api/orders/42 HTTP/1.1" 500 Internal Server Error
+DEBUG:orders.payments:calling payments api with token=sk_live_51HqT9xExampleKey
+DEBUG:orders.payments:request headers: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGljZSJ9.c2lnbmF0dXJl
+WARNING:orders.payments:payment provider timeout, retrying (attempt 1 of 3)
+WARNING:orders.payments:payment provider timeout, retrying (attempt 2 of 3)
+WARNING:orders.payments:payment provider timeout, retrying (attempt 3 of 3)
+ERROR:orders.payments:payment failed for card 4111 1111 1111 1111
+Traceback (most recent call last):
+  File "/srv/orders/story.py", line 73, in charge
+    self._connect_provider()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/srv/orders/story.py", line 91, in _connect_provider
+    raise ConnectionRefusedError(111, "Connection refused")
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/srv/orders/story.py", line 79, in checkout
+    self.charge()
+    ~~~~~~~~~~~^^
+  File "/srv/orders/story.py", line 75, in charge
+    raise PaymentError(f"payment failed for card {CARD}") from exc
+orders.story.PaymentError: payment failed for card 4111 1111 1111 1111
+CRITICAL:orders.payments:payment provider unreachable, checkout disabled
+INFO:     127.0.0.1:50007 - "POST /api/checkout HTTP/1.1" 500 Internal Server Error
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:orders:received SIGTERM, shutting down gracefully
+INFO:orders:shutdown complete
+INFO:     Application shutdown complete.
+INFO:     Finished server process [6]

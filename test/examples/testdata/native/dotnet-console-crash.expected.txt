@@ -1,0 +1,26 @@
+FATAL  2 records, 2 groups
+  1  Orders.Startup[12] payment provider unavailable, checkout disabled
+     -:54
+     e.g. Orders.Startup[12] payment provider unavailable, checkout disabled
+  1  System.InvalidOperationException: order queue unavailable
+     -:56
+     e.g. System.InvalidOperationException: order queue unavailable
+
+ERROR  1 record, 1 group
+  1  Orders.Api[11] payment failed for card <card>
+     -:41
+     e.g. Orders.Api[11] payment failed for card **** **** **** ****
+
+WARN  3 records, 1 group
+  3  Orders.Payments[10] payment provider timeout, retrying (attempt <num> of
+     <num>)
+     -:35 → 39
+     e.g. Orders.Payments[10] payment provider timeout, retrying (attempt 1 of
+          3)
+
+records:  24 in 62 lines, 38 continuation lines
+formats:  json 0  logfmt 0  text 24
+levels:   fatal 2  error 1  warn 3  info 15  debug 3  trace 0  none 0
+time:     no timestamps
+
+read and parsed 1 file in <ms> ms

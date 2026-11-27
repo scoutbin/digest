@@ -1,0 +1,31 @@
+{"time":"2026-03-01T12:00:00Z","level":"INFO","msg":"starting service","component":"app","service":"orders","version":"1.4.2"}
+{"time":"2026-03-01T12:00:00.25Z","level":"DEBUG","msg":"config loaded","component":"app","env":"production","port":8080,"log_level":"debug"}
+{"time":"2026-03-01T12:00:00.5Z","level":"INFO","msg":"connecting to database","component":"db","url":"postgres://app:s3cr3t-pw@db.internal:5432/orders"}
+{"time":"2026-03-01T12:00:00.75Z","level":"INFO","msg":"database connected","component":"db","pool_size":10}
+{"time":"2026-03-01T12:00:01Z","level":"DEBUG","msg":"migrations up to date","component":"db","version":17}
+{"time":"2026-03-01T12:00:01.25Z","level":"INFO","msg":"listening","component":"http","port":8080}
+{"time":"2026-03-01T12:00:01.5Z","level":"DEBUG","msg":"request started","component":"http","method":"GET","path":"/healthz"}
+{"time":"2026-03-01T12:00:01.75Z","level":"INFO","msg":"request completed","component":"http","method":"GET","path":"/healthz","status":200}
+{"time":"2026-03-01T12:00:02Z","level":"DEBUG","msg":"request started","component":"http","method":"POST","path":"/login"}
+{"time":"2026-03-01T12:00:02.25Z","level":"INFO","msg":"user signed in","component":"auth","email":"alice@example.com"}
+{"time":"2026-03-01T12:00:02.5Z","level":"INFO","msg":"request completed","component":"http","method":"POST","path":"/login","status":200}
+{"time":"2026-03-01T12:00:02.75Z","level":"DEBUG","msg":"request started","component":"http","method":"POST","path":"/orders"}
+{"time":"2026-03-01T12:00:03Z","level":"INFO","msg":"order created","component":"orders","order_id":42}
+{"time":"2026-03-01T12:00:03.25Z","level":"INFO","msg":"request completed","component":"http","method":"POST","path":"/orders","status":201}
+{"time":"2026-03-01T12:00:03.5Z","level":"DEBUG","msg":"request started","component":"http","method":"GET","path":"/orders/42"}
+{"time":"2026-03-01T12:00:03.75Z","level":"INFO","msg":"request completed","component":"http","method":"GET","path":"/orders/42","status":200}
+{"time":"2026-03-01T12:00:04Z","level":"DEBUG","msg":"request started","component":"http","method":"GET","path":"/orders/999"}
+{"time":"2026-03-01T12:00:04.25Z","level":"DEBUG","msg":"order not found","component":"orders","order_id":"999"}
+{"time":"2026-03-01T12:00:04.5Z","level":"INFO","msg":"request completed","component":"http","method":"GET","path":"/orders/999","status":404}
+{"time":"2026-03-01T12:00:04.75Z","level":"DEBUG","msg":"request started","component":"http","method":"POST","path":"/orders/42/pay"}
+{"time":"2026-03-01T12:00:05Z","level":"DEBUG","msg":"calling payments","component":"payments","url":"http://127.0.0.1:1/v1/charges?token=sk_live_51HqT9xExampleKey","authorization":"Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl"}
+{"time":"2026-03-01T12:00:05.25Z","level":"WARN","msg":"payment provider timeout, retrying (attempt 1 of 3)","component":"payments"}
+{"time":"2026-03-01T12:00:05.5Z","level":"WARN","msg":"payment provider timeout, retrying (attempt 2 of 3)","component":"payments"}
+{"time":"2026-03-01T12:00:05.75Z","level":"WARN","msg":"payment provider timeout, retrying (attempt 3 of 3)","component":"payments"}
+{"time":"2026-03-01T12:00:06Z","level":"ERROR","msg":"payment failed for card 4111 1111 1111 1111","component":"payments","err":"charge order 42: Post \"http://127.0.0.1:1/v1/charges?token=sk_live_51HqT9xExampleKey\": dial tcp 127.0.0.1:1: connect: connection refused"}
+{"time":"2026-03-01T12:00:06.25Z","level":"INFO","msg":"request completed","component":"http","method":"POST","path":"/orders/42/pay","status":500}
+{"time":"2026-03-01T12:00:06.5Z","level":"DEBUG","msg":"request started","component":"http","method":"GET","path":"/orders"}
+{"time":"2026-03-01T12:00:06.75Z","level":"INFO","msg":"request completed","component":"http","method":"GET","path":"/orders","status":200}
+{"time":"2026-03-01T12:00:07Z","level":"INFO","msg":"shutting down","component":"app"}
+{"time":"2026-03-01T12:00:07.25Z","level":"INFO","msg":"metrics flushed","component":"app","pending":0}
+{"time":"2026-03-01T12:00:07.5Z","level":"INFO","msg":"server stopped","component":"app"}

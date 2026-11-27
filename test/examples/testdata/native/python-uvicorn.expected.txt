@@ -1,0 +1,24 @@
+FATAL  1 record, 1 group
+  1  payment provider unreachable, checkout disabled
+     -:61
+     e.g. payment provider unreachable, checkout disabled
+
+ERROR  2 records, 2 groups
+  1  Exception in ASGI application
+     -:16
+     e.g. Exception in ASGI application
+  1  payment failed for card <card>
+     -:43
+     e.g. payment failed for card **** **** **** ****
+
+WARN  3 records, 1 group
+  3  payment provider timeout, retrying (attempt <num> of <num>)
+     -:40 → 42
+     e.g. payment provider timeout, retrying (attempt 1 of 3)
+
+records:  31 in 68 lines, 35 continuation lines
+formats:  json 0  logfmt 0  text 31
+levels:   fatal 1  error 2  warn 3  info 20  debug 5  trace 0  none 0
+time:     no timestamps
+
+read and parsed 1 file in <ms> ms

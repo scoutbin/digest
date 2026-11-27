@@ -1,0 +1,48 @@
+INFO:orders:starting orders service v1.4.2
+DEBUG:orders.config:config loaded from /etc/orders/config.yaml: env=production pool_size=10 payments_timeout=5s
+INFO:orders:listening on port 8080
+INFO:orders.http:GET /health 200
+INFO:orders.auth:user signed in: alice@example.com
+INFO:orders.http:POST /api/login 200
+DEBUG:orders.db:connecting to postgres://app:s3cr3t-pw@db.internal:5432/orders
+INFO:orders.db:database connection established
+INFO:orders.http:GET /api/orders 200
+INFO:orders.http:POST /api/orders 201
+WARNING:orders.http:GET /api/orders/999 404
+ERROR:orders.http:unhandled error while serving GET /api/orders/42
+Traceback (most recent call last):
+  File "/srv/orders/story.py", line 105, in serve
+    story.find_order("42")
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/srv/orders/story.py", line 53, in find_order
+    return None if order is None else order["status"]
+                                      ~~~~~^^^^^^^^^^
+KeyError: 'status'
+ERROR:orders.http:GET /api/orders/42 500
+DEBUG:orders.payments:calling payments api with token=sk_live_51HqT9xExampleKey
+DEBUG:orders.payments:request headers: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGljZSJ9.c2lnbmF0dXJl
+WARNING:orders.payments:payment provider timeout, retrying (attempt 1 of 3)
+WARNING:orders.payments:payment provider timeout, retrying (attempt 2 of 3)
+WARNING:orders.payments:payment provider timeout, retrying (attempt 3 of 3)
+ERROR:orders.payments:payment failed for card 4111 1111 1111 1111
+Traceback (most recent call last):
+  File "/srv/orders/story.py", line 73, in charge
+    self._connect_provider()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/srv/orders/story.py", line 91, in _connect_provider
+    raise ConnectionRefusedError(111, "Connection refused")
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/srv/orders/story.py", line 79, in checkout
+    self.charge()
+    ~~~~~~~~~~~^^
+  File "/srv/orders/story.py", line 75, in charge
+    raise PaymentError(f"payment failed for card {CARD}") from exc
+orders.story.PaymentError: payment failed for card 4111 1111 1111 1111
+ERROR:orders.http:POST /api/checkout 500
+CRITICAL:orders.payments:payment provider unreachable, checkout disabled
+INFO:orders:received SIGTERM, shutting down gracefully
+INFO:orders:shutdown complete

@@ -1,0 +1,34 @@
+FATAL  1 record, 1 group
+  1  payment provider unreachable, checkout disabled
+     12:00:05.000                 -:46
+     e.g. payment provider unreachable, checkout disabled
+
+ERROR  4 records, 4 groups
+  1  unhandled error while serving GET /api/orders/<num>
+     12:00:02.750                 -:12
+     e.g. unhandled error while serving GET /api/orders/42
+  1  GET /api/orders/<num> <num>
+     12:00:03.000                 -:21
+     e.g. GET /api/orders/42 500
+  1  payment failed for card <card>
+     12:00:04.500                 -:27
+     e.g. payment failed for card **** **** **** ****
+  1  POST /api/checkout <num>
+     12:00:04.750                 -:45
+     e.g. POST /api/checkout 500
+
+WARN  4 records, 2 groups
+  3  payment provider timeout, retrying (attempt <num> of <num>)
+     12:00:03.750 → 12:00:04.250  -:24 → 26
+     e.g. payment provider timeout, retrying (attempt 1 of 3)
+  1  GET /api/orders/<num> <num>
+     12:00:02.500                 -:11
+     e.g. GET /api/orders/999 404
+
+records:  23 in 48 lines, 23 continuation lines
+formats:  json 0  logfmt 0  text 23
+levels:   fatal 1  error 4  warn 4  info 10  debug 4  trace 0  none 0
+time:     2026-03-01T12:00:00.000Z → 2026-03-01T12:00:05.500Z
+          span 5s, 250.9 records/min, 0 untimed
+
+read and parsed 1 file in <ms> ms

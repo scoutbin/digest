@@ -1,0 +1,45 @@
+FATAL  1 record, 1 group
+   1  out of memory, shutting down
+      12:09:40.000                 -:355
+      e.g. out of memory, shutting down
+
+ERROR  30 records, 4 groups
+  25  database connection failed after <num>
+      12:07:10.000 → 12:07:46.288  -:173 → 308
+      e.g. database connection failed after 8858%
+   3  disk full while writing <str>
+      -:39 → 320
+      e.g. disk full while writing 'orders'
+   1  clone failed for https://<userinfo>@hooks.example.org:8443/hook
+      12:03:20.000                 -:82
+      e.g. clone failed for https://***@hooks.example.org:8443/hook
+   1  clone failed for https://<userinfo>@git.example.com/hook
+      12:08:20.137                 -:326
+      e.g. clone failed for https://***:***@git.example.com/hook
+
+WARN  28 records, 5 groups
+  12  retry <num> after timeout on <str>
+      12:00:20.000 → 12:08:57.507  -:11 → 340
+      e.g. retry 2010 after timeout on 'cache refresh'
+   6  slow query on <str> took <num>
+      12:01:01.000 → 12:08:31.685  -:26 → 331
+      e.g. slow query on 'cache refresh' took 3997.3s
+   5  login rejected for <email> from <ip>
+      12:00:33.000 → 12:07:17.548  -:17 → 202
+      e.g. login rejected for ***@***.io from 54:*:*:*:*:*:*:*
+   3  directory bind rejected password=<secret>
+      12:02:00.000 → 12:07:00.274  -:50 → 167
+      e.g. directory bind rejected password=<secret>
+   2  api key <token> is deprecated
+      12:01:10.000 → 12:06:40.137  -:31 → 160
+      e.g. api key <token> is deprecated
+
+records:  262 in 364 lines, 102 continuation lines
+formats:  json 0  logfmt 0  text 262
+levels:   fatal 1  error 30  warn 28  info 120  debug 30  trace 40  none 13
+time:     2026-03-01T12:00:00.123Z → 2026-03-01T12:09:55.426Z
+          span 9m 55s, 25.8 records/min, 6 untimed
+
+notes:    3 unrecognized records (no timestamp or level)
+
+read and parsed 1 file in <ms> ms

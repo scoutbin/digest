@@ -1,0 +1,18 @@
+FATAL  1 record, 1 group
+  1  java.lang.IllegalStateException: payments unavailable, refusing to start
+     -:19
+     e.g. java.lang.IllegalStateException: payments unavailable, refusing to
+          start
+
+WARN  3 records, 1 group
+  3  payment provider timeout, retrying (attempt <num> of <num>)
+     12:00:01.000 → 12:00:02.000  -:13 → 17
+     e.g. payment provider timeout, retrying (attempt 1 of 3)
+
+records:  10 in 28 lines, 18 continuation lines
+formats:  json 0  logfmt 0  text 10
+levels:   fatal 1  error 0  warn 3  info 3  debug 3  trace 0  none 0
+time:     2026-03-01T12:00:00.000Z → 2026-03-01T12:00:02.000Z
+          span 2s, 270.0 records/min, 1 untimed
+
+read and parsed 1 file in <ms> ms

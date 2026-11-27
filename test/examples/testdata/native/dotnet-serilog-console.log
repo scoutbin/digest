@@ -1,0 +1,34 @@
+[12:00:00 INF] Now listening on: http://127.0.0.1:8080
+[12:00:00 INF] Application started. Press Ctrl+C to shut down.
+[12:00:00 INF] Hosting environment: Production
+[12:00:00 INF] Content root path: /app
+[12:00:00 INF] orders v1.4.2 listening on 8080
+[12:00:00 DBG] configuration loaded: environment Production, payment timeout 30s, max retries 3
+[12:00:00 INF] connecting to database postgres://app:s3cr3t-pw@db.internal:5432/orders
+[12:00:00 INF] GET /health responded 200
+[12:00:01 INF] user alice@example.com signed in
+[12:00:01 INF] POST /sessions responded 200
+[12:00:01 INF] GET /orders/1001 responded 200
+[12:00:01 INF] order 1002 created: 2 x sku-1
+[12:00:01 INF] POST /orders responded 201
+[12:00:01 DBG] order 9999 not found
+[12:00:01 INF] GET /orders/9999 responded 404
+[12:00:01 INF] calling payments https://payments.internal/v1/charges?token=sk_live_51HqT9xExampleKey
+[12:00:02 DBG] payments request header Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl
+[12:00:02 WRN] payment provider timeout, retrying (attempt 1 of 3)
+[12:00:02 WRN] payment provider timeout, retrying (attempt 2 of 3)
+[12:00:02 WRN] payment provider timeout, retrying (attempt 3 of 3)
+[12:00:02 ERR] payment failed for card 4111 1111 1111 1111
+Orders.PaymentFailedException: payment failed for card 4111 1111 1111 1111
+ ---> System.Net.Http.HttpRequestException: Connection refused (payments.internal:443) while charging order 1002
+ ---> System.Net.Sockets.SocketException (111): Connection refused
+   --- End of inner exception stack trace ---
+   at Orders.PaymentsClient.Send(Int32 orderId) in /src/PaymentsClient.cs:line 36
+   at Orders.PaymentsClient.Charge(Int32 orderId, String cardNumber) in /src/PaymentsClient.cs:line 27
+   --- End of inner exception stack trace ---
+   at Orders.PaymentsClient.Charge(Int32 orderId, String cardNumber) in /src/PaymentsClient.cs:line 31
+   at Orders.OrdersApi.<>c__DisplayClass1_0.<MapOrders>b__4(Int32 id, PaymentRequest request, PaymentsClient payments) in /src/OrdersApi.cs:line 58
+[12:00:02 INF] POST /orders/1002/payments responded 500
+[12:00:02 FTL] payment provider unavailable, checkout disabled
+[12:00:02 INF] shutting down gracefully
+[12:00:03 INF] Application is shutting down...

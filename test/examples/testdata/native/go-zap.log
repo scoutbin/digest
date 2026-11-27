@@ -1,0 +1,31 @@
+{"level":"info","ts":1772366400,"logger":"app","caller":"go/story.go:32","msg":"starting service","service":"orders","version":"1.4.2"}
+{"level":"debug","ts":1772366400.2499998,"logger":"app","caller":"go/story.go:33","msg":"config loaded","env":"production","port":8080,"log_level":"debug"}
+{"level":"info","ts":1772366400.5,"logger":"db","caller":"go/story.go:34","msg":"connecting to database","url":"postgres://app:s3cr3t-pw@db.internal:5432/orders"}
+{"level":"info","ts":1772366400.7500002,"logger":"db","caller":"go/story.go:35","msg":"database connected","pool_size":10}
+{"level":"debug","ts":1772366401,"logger":"db","caller":"go/story.go:36","msg":"migrations up to date","version":17}
+{"level":"info","ts":1772366401.2499998,"logger":"http","caller":"go/story.go:45","msg":"listening","port":8080}
+{"level":"debug","ts":1772366401.5,"logger":"http","caller":"go/story.go:150","msg":"request started","method":"GET","path":"/healthz"}
+{"level":"info","ts":1772366401.7500002,"logger":"http","caller":"go/story.go:153","msg":"request completed","method":"GET","path":"/healthz","status":200}
+{"level":"debug","ts":1772366402,"logger":"http","caller":"go/story.go:150","msg":"request started","method":"POST","path":"/login"}
+{"level":"info","ts":1772366402.2499998,"logger":"auth","caller":"go/story.go:76","msg":"user signed in","email":"alice@example.com"}
+{"level":"info","ts":1772366402.5,"logger":"http","caller":"go/story.go:153","msg":"request completed","method":"POST","path":"/login","status":200}
+{"level":"debug","ts":1772366402.7500002,"logger":"http","caller":"go/story.go:150","msg":"request started","method":"POST","path":"/orders"}
+{"level":"info","ts":1772366403,"logger":"orders","caller":"go/story.go:79","msg":"order created","order_id":42}
+{"level":"info","ts":1772366403.2499998,"logger":"http","caller":"go/story.go:153","msg":"request completed","method":"POST","path":"/orders","status":201}
+{"level":"debug","ts":1772366403.5,"logger":"http","caller":"go/story.go:150","msg":"request started","method":"GET","path":"/orders/42"}
+{"level":"info","ts":1772366403.7500002,"logger":"http","caller":"go/story.go:153","msg":"request completed","method":"GET","path":"/orders/42","status":200}
+{"level":"debug","ts":1772366404,"logger":"http","caller":"go/story.go:150","msg":"request started","method":"GET","path":"/orders/999"}
+{"level":"debug","ts":1772366404.2499998,"logger":"orders","caller":"go/story.go:85","msg":"order not found","order_id":"999"}
+{"level":"info","ts":1772366404.5,"logger":"http","caller":"go/story.go:153","msg":"request completed","method":"GET","path":"/orders/999","status":404}
+{"level":"debug","ts":1772366404.7500002,"logger":"http","caller":"go/story.go:150","msg":"request started","method":"POST","path":"/orders/42/pay"}
+{"level":"debug","ts":1772366405,"logger":"payments","caller":"go/story.go:98","msg":"calling payments","url":"http://127.0.0.1:1/v1/charges?token=sk_live_51HqT9xExampleKey","authorization":"Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl"}
+{"level":"warn","ts":1772366405.2499998,"logger":"payments","caller":"go/story.go:104","msg":"payment provider timeout, retrying (attempt 1 of 3)"}
+{"level":"warn","ts":1772366405.5,"logger":"payments","caller":"go/story.go:104","msg":"payment provider timeout, retrying (attempt 2 of 3)"}
+{"level":"warn","ts":1772366405.7500002,"logger":"payments","caller":"go/story.go:104","msg":"payment provider timeout, retrying (attempt 3 of 3)"}
+{"level":"error","ts":1772366406,"logger":"payments","caller":"go/story.go:107","msg":"payment failed for card 4111 1111 1111 1111","error":"charge order 42: Post \"http://127.0.0.1:1/v1/charges?token=sk_live_51HqT9xExampleKey\": dial tcp 127.0.0.1:1: connect: connection refused","stacktrace":"main.charge\n\tgithub.com/scoutbin/digest/examples/go/story.go:107\nmain.routes.func6\n\tgithub.com/scoutbin/digest/examples/go/story.go:90\nnet/http.HandlerFunc.ServeHTTP\n\tnet/http/server.go:2362\nnet/http.(*ServeMux).ServeHTTP\n\tnet/http/server.go:2927\nmain.accessLog.func1\n\tgithub.com/scoutbin/digest/examples/go/story.go:152\nnet/http.HandlerFunc.ServeHTTP\n\tnet/http/server.go:2362\nnet/http.serverHandler.ServeHTTP\n\tnet/http/server.go:3440\nnet/http.(*conn).serve\n\tnet/http/server.go:2161"}
+{"level":"info","ts":1772366406.2499998,"logger":"http","caller":"go/story.go:153","msg":"request completed","method":"POST","path":"/orders/42/pay","status":500}
+{"level":"debug","ts":1772366406.5,"logger":"http","caller":"go/story.go:150","msg":"request started","method":"GET","path":"/orders"}
+{"level":"info","ts":1772366406.7500002,"logger":"http","caller":"go/story.go:153","msg":"request completed","method":"GET","path":"/orders","status":200}
+{"level":"info","ts":1772366407,"logger":"app","caller":"go/story.go:62","msg":"shutting down"}
+{"level":"info","ts":1772366407.2499998,"logger":"app","caller":"go/story.go:66","msg":"metrics flushed","pending":0}
+{"level":"info","ts":1772366407.5,"logger":"app","caller":"go/story.go:67","msg":"server stopped"}

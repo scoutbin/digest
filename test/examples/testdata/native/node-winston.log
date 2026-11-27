@@ -1,0 +1,25 @@
+{"level":"info","message":"starting orders v1.4.2","service":"orders","timestamp":"2026-03-01T12:00:00.000Z"}
+{"dbPool":10,"env":"production","level":"debug","message":"config loaded","port":8080,"service":"orders","timestamp":"2026-03-01T12:00:00.250Z"}
+{"level":"info","message":"connecting to database","service":"orders","timestamp":"2026-03-01T12:00:00.500Z","url":"postgres://app:s3cr3t-pw@db.internal:5432/orders"}
+{"level":"info","message":"database connected","service":"orders","timestamp":"2026-03-01T12:00:00.750Z"}
+{"level":"info","message":"listening on port 8080","service":"orders","timestamp":"2026-03-01T12:00:01.000Z"}
+{"level":"http","message":"request completed","method":"GET","service":"orders","status":200,"timestamp":"2026-03-01T12:00:01.250Z","url":"/health"}
+{"email":"alice@example.com","level":"info","message":"user signed in","service":"orders","timestamp":"2026-03-01T12:00:01.500Z"}
+{"level":"http","message":"request completed","method":"POST","service":"orders","status":200,"timestamp":"2026-03-01T12:00:01.750Z","url":"/login"}
+{"level":"http","message":"request completed","method":"GET","service":"orders","status":200,"timestamp":"2026-03-01T12:00:02.000Z","url":"/orders/1001"}
+{"level":"info","message":"order created","orderId":1002,"service":"orders","timestamp":"2026-03-01T12:00:02.250Z"}
+{"level":"http","message":"request completed","method":"POST","service":"orders","status":201,"timestamp":"2026-03-01T12:00:02.500Z","url":"/orders"}
+{"level":"http","message":"request completed","method":"GET","service":"orders","status":404,"timestamp":"2026-03-01T12:00:02.750Z","url":"/orders/9999"}
+{"level":"info","message":"calling payments","service":"orders","timestamp":"2026-03-01T12:00:03.000Z","url":"https://payments.example.com/v1/charges?token=sk_live_51HqT9xExampleKey"}
+{"authorization":"Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl","level":"silly","message":"payments request headers","service":"orders","timestamp":"2026-03-01T12:00:03.250Z"}
+{"level":"warn","message":"payment provider timeout, retrying (attempt 1 of 3)","service":"orders","timestamp":"2026-03-01T12:00:03.500Z"}
+{"level":"warn","message":"payment provider timeout, retrying (attempt 2 of 3)","service":"orders","timestamp":"2026-03-01T12:00:03.750Z"}
+{"level":"warn","message":"payment provider timeout, retrying (attempt 3 of 3)","service":"orders","timestamp":"2026-03-01T12:00:04.000Z"}
+{"cause":{"code":"ECONNREFUSED"},"level":"error","message":"payment failed for card 4111 1111 1111 1111 payment provider request failed","service":"orders","stack":"Error: payment provider request failed\n    at chargeCard (file:///app/src/story.js:39:10)\n    at route (file:///app/src/story.js:63:14)\n    at Server.<anonymous> (file:///app/src/story.js:88:5)\n    at Server.emit (node:events:514:20)\n    at parserOnIncoming (node:_http_server:1464:12)\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)","timestamp":"2026-03-01T12:00:04.250Z"}
+{"level":"http","message":"request completed","method":"POST","service":"orders","status":500,"timestamp":"2026-03-01T12:00:04.500Z","url":"/orders/1002/pay"}
+{"level":"http","message":"request completed","method":"GET","service":"orders","status":200,"timestamp":"2026-03-01T12:00:04.750Z","url":"/orders?status=open"}
+{"level":"error","message":"payment provider unavailable, refusing new orders","service":"orders","timestamp":"2026-03-01T12:00:05.000Z"}
+{"level":"info","message":"received SIGTERM, shutting down","service":"orders","timestamp":"2026-03-01T12:00:05.250Z"}
+{"level":"info","message":"http server closed","service":"orders","timestamp":"2026-03-01T12:00:05.500Z"}
+{"level":"info","message":"database pool closed","service":"orders","timestamp":"2026-03-01T12:00:05.750Z"}
+{"level":"info","message":"shutdown complete","service":"orders","timestamp":"2026-03-01T12:00:06.000Z"}

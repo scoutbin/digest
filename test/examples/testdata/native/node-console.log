@@ -1,0 +1,43 @@
+starting orders v1.4.2
+config loaded { env: 'production', port: 8080, dbPool: 10 }
+connecting to database { url: 'postgres://app:s3cr3t-pw@db.internal:5432/orders' }
+database connected
+listening on port 8080
+GET /health 200
+user signed in { email: 'alice@example.com' }
+POST /login 200
+GET /orders/1001 200
+order created { orderId: 1002 }
+POST /orders 201
+GET /orders/9999 404
+calling payments {
+  url: 'https://payments.example.com/v1/charges?token=sk_live_51HqT9xExampleKey'
+}
+payments request headers {
+  authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvcmRlcnMifQ.c2lnbmF0dXJl'
+}
+payment provider timeout, retrying (attempt 1 of 3)
+payment provider timeout, retrying (attempt 2 of 3)
+payment provider timeout, retrying (attempt 3 of 3)
+payment failed for card 4111 1111 1111 1111 Error: payment provider request failed
+    at chargeCard (file:///app/src/story.js:39:10)
+    at route (file:///app/src/story.js:63:14)
+    ... 3 lines matching cause stack trace ...
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17) {
+  [cause]: Error: connect ECONNREFUSED 10.20.0.7:443
+      at chargeCard (file:///app/src/story.js:36:31)
+      at route (file:///app/src/story.js:63:14)
+      at Server.<anonymous> (file:///app/src/story.js:88:5)
+      at Server.emit (node:events:514:20)
+      at parserOnIncoming (node:_http_server:1464:12)
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17) {
+    code: 'ECONNREFUSED'
+  }
+}
+POST /orders/1002/pay 500
+GET /orders?status=open 200
+payment provider unavailable, refusing new orders
+received SIGTERM, shutting down
+http server closed
+database pool closed
+shutdown complete

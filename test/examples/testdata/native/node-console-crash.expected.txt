@@ -1,0 +1,13 @@
+FATAL  1 record, 1 group
+  1  TypeError: Cannot read properties of undefined (reading <str>)
+     -:43
+     e.g. TypeError: Cannot read properties of undefined (reading 'amount')
+
+records:  21 in 50 lines, 27 continuation lines
+formats:  json 0  logfmt 0  text 21
+levels:   fatal 1  error 0  warn 0  info 0  debug 0  trace 0  none 20
+time:     no timestamps
+
+notes:    20 unrecognized records (no timestamp or level)
+
+read and parsed 1 file in <ms> ms

@@ -1,0 +1,20 @@
+ERROR  1 record, 1 group
+  1  orders.payments|payment failed for card <card>
+     12:00:04.750                 -:20
+     e.g. orders.payments|payment failed for card **** **** **** ****
+
+WARN  4 records, 2 groups
+  3  orders.payments|payment provider timeout, retrying (attempt <num> of <num>)
+     12:00:04.000 → 12:00:04.500  -:17 → 19
+     e.g. orders.payments|payment provider timeout, retrying (attempt 1 of 3)
+  1  orders.app|order <num> not found
+     12:00:03.000                 -:13
+     e.g. orders.app|order 999 not found
+
+records:  23 in 32 lines, 9 continuation lines
+formats:  json 0  logfmt 0  text 23
+levels:   fatal 0  error 1  warn 4  info 14  debug 4  trace 0  none 0
+time:     2026-03-01T12:00:00.000Z → 2026-03-01T12:00:05.500Z
+          span 5s, 250.9 records/min, 0 untimed
+
+read and parsed 1 file in <ms> ms

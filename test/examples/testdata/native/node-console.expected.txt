@@ -1,0 +1,10 @@
+no warn, error or fatal records
+
+records:  25 in 43 lines, 18 continuation lines
+formats:  json 0  logfmt 0  text 25
+levels:   fatal 0  error 0  warn 0  info 0  debug 0  trace 0  none 25
+time:     no timestamps
+
+notes:    25 unrecognized records (no timestamp or level)
+
+read and parsed 1 file in <ms> ms

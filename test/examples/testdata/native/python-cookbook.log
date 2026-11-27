@@ -1,0 +1,48 @@
+2026-03-01 12:00:00,000 - orders - INFO - starting orders service v1.4.2
+2026-03-01 12:00:00,250 - orders.config - DEBUG - config loaded from /etc/orders/config.yaml: env=production pool_size=10 payments_timeout=5s
+2026-03-01 12:00:00,500 - orders - INFO - listening on port 8080
+2026-03-01 12:00:00,750 - orders.http - INFO - GET /health 200
+2026-03-01 12:00:01,000 - orders.auth - INFO - user signed in: alice@example.com
+2026-03-01 12:00:01,250 - orders.http - INFO - POST /api/login 200
+2026-03-01 12:00:01,500 - orders.db - DEBUG - connecting to postgres://app:s3cr3t-pw@db.internal:5432/orders
+2026-03-01 12:00:01,750 - orders.db - INFO - database connection established
+2026-03-01 12:00:02,000 - orders.http - INFO - GET /api/orders 200
+2026-03-01 12:00:02,250 - orders.http - INFO - POST /api/orders 201
+2026-03-01 12:00:02,500 - orders.http - WARNING - GET /api/orders/999 404
+2026-03-01 12:00:02,750 - orders.http - ERROR - unhandled error while serving GET /api/orders/42
+Traceback (most recent call last):
+  File "/srv/orders/story.py", line 105, in serve
+    story.find_order("42")
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/srv/orders/story.py", line 53, in find_order
+    return None if order is None else order["status"]
+                                      ~~~~~^^^^^^^^^^
+KeyError: 'status'
+2026-03-01 12:00:03,000 - orders.http - ERROR - GET /api/orders/42 500
+2026-03-01 12:00:03,250 - orders.payments - DEBUG - calling payments api with token=sk_live_51HqT9xExampleKey
+2026-03-01 12:00:03,500 - orders.payments - DEBUG - request headers: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGljZSJ9.c2lnbmF0dXJl
+2026-03-01 12:00:03,750 - orders.payments - WARNING - payment provider timeout, retrying (attempt 1 of 3)
+2026-03-01 12:00:04,000 - orders.payments - WARNING - payment provider timeout, retrying (attempt 2 of 3)
+2026-03-01 12:00:04,250 - orders.payments - WARNING - payment provider timeout, retrying (attempt 3 of 3)
+2026-03-01 12:00:04,500 - orders.payments - ERROR - payment failed for card 4111 1111 1111 1111
+Traceback (most recent call last):
+  File "/srv/orders/story.py", line 73, in charge
+    self._connect_provider()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/srv/orders/story.py", line 91, in _connect_provider
+    raise ConnectionRefusedError(111, "Connection refused")
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/srv/orders/story.py", line 79, in checkout
+    self.charge()
+    ~~~~~~~~~~~^^
+  File "/srv/orders/story.py", line 75, in charge
+    raise PaymentError(f"payment failed for card {CARD}") from exc
+orders.story.PaymentError: payment failed for card 4111 1111 1111 1111
+2026-03-01 12:00:04,750 - orders.http - ERROR - POST /api/checkout 500
+2026-03-01 12:00:05,000 - orders.payments - CRITICAL - payment provider unreachable, checkout disabled
+2026-03-01 12:00:05,250 - orders - INFO - received SIGTERM, shutting down gracefully
+2026-03-01 12:00:05,500 - orders - INFO - shutdown complete

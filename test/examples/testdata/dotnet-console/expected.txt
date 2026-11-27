@@ -1,0 +1,74 @@
+FATAL  1 record, 1 group
+   1  Shop.Api.Workers.OutboxWorker[9] Outbox worker stopped after batch <id>
+      -:1140
+      e.g. Shop.Api.Workers.OutboxWorker[9] Outbox worker stopped after batch
+           batch_09104ede
+
+ERROR  34 records, 5 groups
+  25  Shop.Api.Orders.OrderService[0] Order <num> failed
+      -:734 → 971
+      e.g. Shop.Api.Orders.OrderService[0] Order 74792 failed
+   4  Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1] An
+      unhandled exception has occurred while executing the request.
+      -:104 → 870
+      e.g. Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1] An
+           unhandled exception has occurred while executing the request.
+   3  Microsoft.EntityFrameworkCore.Database.Command[20102] Failed executing
+      DbCommand (<num>) [Parameters=[@p0=<personal>, @p1=<personal>],
+      CommandType=<str>, CommandTimeout=<str>]
+      -:160 → 1010
+      e.g. Microsoft.EntityFrameworkCore.Database.Command[20102] Failed
+           executing DbCommand (13ms) [Parameters=[@p0='***@***.org',
+           @p1='<personal>'], CommandType='Text', CommandTimeout='30']
+   1  Shop.Api.Webhooks.Dispatcher[0] Webhook delivery failed for
+      http://<userinfo>@hooks.example.org:8443/events
+      -:347
+      e.g. Shop.Api.Webhooks.Dispatcher[0] Webhook delivery failed for
+           http://***:***@hooks.example.org:8443/events
+   1  Shop.Api.Webhooks.Dispatcher[0] Webhook delivery failed for
+      https://<userinfo>@hooks.example.org:8443/hook
+      -:1032
+      e.g. Shop.Api.Webhooks.Dispatcher[0] Webhook delivery failed for
+           https://***:***@hooks.example.org:8443/hook
+
+WARN  22 records, 7 groups
+   5  Shop.Api.Auth.LoginService[0] Login rejected for <email> from <ip>
+      -:61 → 782
+      e.g. Shop.Api.Auth.LoginService[0] Login rejected for ***@***.nl from
+           38dc:*:*:*:*:*:*:*
+   4  Shop.Api.Middleware.RequestTiming[0] Slow request POST
+      /api/customers/<num> took <num>
+      -:126 → 1096
+      e.g. Shop.Api.Middleware.RequestTiming[0] Slow request POST
+           /api/customers/83773 took 4382.6202ms
+   4  Shop.Api.Middleware.RequestTiming[0] Slow request POST /api/orders/<num>
+      took <num>
+      -:282 → 1017
+      e.g. Shop.Api.Middleware.RequestTiming[0] Slow request POST
+           /api/orders/6354 took 6166.4844ms
+   3  Shop.Api.Middleware.RequestTiming[0] Slow request GET /api/customers/<num>
+      took <num>
+      -:40 → 604
+      e.g. Shop.Api.Middleware.RequestTiming[0] Slow request GET
+           /api/customers/29371 took 4021.0550ms
+   3  Shop.Api.Directory.LdapClient[0] Directory bind rejected password=<secret>
+      -:212 → 715
+      e.g. Shop.Api.Directory.LdapClient[0] Directory bind rejected
+           password=<secret>
+   2  Shop.Api.Auth.ApiKeyHandler[0] API key <token> is deprecated
+      -:128 → 683
+      e.g. Shop.Api.Auth.ApiKeyHandler[0] API key <token> is deprecated
+   1  Shop.Api.Middleware.RequestTiming[0] Slow request GET /api/orders/<num>
+      took <num>
+      -:366
+      e.g. Shop.Api.Middleware.RequestTiming[0] Slow request GET
+           /api/orders/96318 took 7016.8983ms
+
+records:  414 in 1159 lines, 745 continuation lines
+formats:  json 0  logfmt 0  text 414
+levels:   fatal 1  error 34  warn 22  info 285  debug 41  trace 30  none 1
+time:     no timestamps
+
+notes:    1 unrecognized record (no timestamp or level)
+
+read and parsed 1 file in <ms> ms
