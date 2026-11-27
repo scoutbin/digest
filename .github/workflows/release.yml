@@ -20,7 +20,7 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    uses: scoutbin/spine/.github/workflows/go-release.yml@aa24802a6f9f553927b767f57990d4f8526e1509 # v0.0.0-20261115091258-aa24802a6f9f
+    uses: scoutbin/spine/.github/workflows/go-release.yml@05b6a00088f099f0855709fa07287f8571f1e779 # v0.0.0-20261120154041-05b6a00088f0
     with:
       tag: ${{ inputs.tag }}
       publish: ${{ inputs.publish }}
