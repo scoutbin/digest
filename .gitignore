@@ -34,3 +34,7 @@ go.work.sum
 
 .claude/
 /bin/
+
+# dotnet example build output
+/examples/dotnet/bin/
+/examples/dotnet/obj/
