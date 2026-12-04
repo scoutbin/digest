@@ -179,7 +179,7 @@ func TestOpenEscapesPaths(t *testing.T) {
 		want string
 	}{
 		{name: "plain", path: filepath.Join(dir, "web.lgo"), want: filepath.Join(dir, "web.lgo")},
-		{name: "escape sequence", path: filepath.Join(dir, "\x1b[31mred.log"), want: filepath.Join(dir, `\x1b[31mred.log`)},
+		{name: "escape sequence", path: filepath.Join(dir, "\x1b[31mred.log"), want: dir + string(filepath.Separator) + `\x1b[31mred.log`},
 		{name: "tab and newline", path: filepath.Join(dir, "a\tb\nc.log"), want: filepath.Join(dir, `a\tb\nc.log`)},
 	}
 	for _, tc := range testcases {
