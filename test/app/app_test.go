@@ -91,6 +91,24 @@ func TestParseFailOn(t *testing.T) {
 	}
 }
 
+func TestFailOnUnusualLines(t *testing.T) {
+	testcases := []struct {
+		name  string
+		input string
+	}{
+		{name: "carriage return line endings", input: "2026-01-01T00:00:00Z INFO ok\r2026-01-01T00:00:01Z FATAL disk gone\r"},
+		{name: "json line over the limit", input: `{"msg":"upload failed","body":"` + strings.Repeat("A", 1100000) + `","level":"fatal"}` + "\n"},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			res := run(t, stdinWith(t, tc.input), "--fail-on", "error")
+			if res.code != 1 {
+				t.Errorf("exit code = %d, want 1\nstderr: %s", res.code, res.stderr)
+			}
+		})
+	}
+}
+
 func TestValidatePaths(t *testing.T) {
 	testcases := []struct {
 		name     string

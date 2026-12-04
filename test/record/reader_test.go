@@ -56,10 +56,28 @@ func TestReader(t *testing.T) {
 			stats: record.Stats{Lines: 3, Continuations: 1},
 		},
 		{
-			name:  "only one trailing carriage return is removed",
-			input: "ERROR a\r\r\n",
-			want:  []rec{{1, "a"}},
-			stats: record.Stats{Lines: 1},
+			name:  "a carriage return before a crlf ends a line of its own",
+			input: "ERROR a\r\r\nERROR b\n",
+			want:  []rec{{1, "a"}, {3, "b"}},
+			stats: record.Stats{Lines: 3},
+		},
+		{
+			name:  "lone carriage returns end lines",
+			input: "ERROR a\rERROR b\r  trace\rERROR c\r",
+			want:  []rec{{1, "a"}, {2, "b"}, {4, "c"}},
+			stats: record.Stats{Lines: 4, Continuations: 1},
+		},
+		{
+			name:  "crlf split across the read buffer is one terminator",
+			input: "ERROR " + strings.Repeat("a", 64<<10-6-1) + "\r\nERROR b\n",
+			want:  []rec{{1, strings.Repeat("a", 64<<10-6-1)}, {2, "b"}},
+			stats: record.Stats{Lines: 2},
+		},
+		{
+			name:  "carriage return line over the limit is cut",
+			input: "ERROR " + strings.Repeat("a", 2*maxLine) + "\rERROR b\r",
+			want:  []rec{{1, strings.Repeat("a", maxLine-6)}, {2, "b"}},
+			stats: record.Stats{Lines: 2, Truncated: 1},
 		},
 		{
 			name:  "last line without newline",
@@ -867,4 +885,71 @@ func isLineSuffix(lines []string, message string) bool {
 	return slices.ContainsFunc(lines, func(line string) bool {
 		return strings.HasSuffix(strings.TrimSpace(line), message)
 	})
+}
+
+func TestReaderCutJSONLine(t *testing.T) {
+	body := strings.Repeat("A", maxLine+100000)
+	testcases := []struct {
+		name      string
+		line      string
+		wantLevel record.Level
+		wantMsg   string
+	}{
+		{
+			name:      "level in the tail",
+			line:      `{"msg":"upload failed","body":"` + body + `","level":"fatal"}`,
+			wantLevel: record.LevelFatal,
+			wantMsg:   "upload failed",
+		},
+		{
+			name:      "level in the head",
+			line:      `{"level":"error","msg":"x","body":"` + body + `"}`,
+			wantLevel: record.LevelError,
+			wantMsg:   "x",
+		},
+		{
+			name:      "numeric level in the tail",
+			line:      `{"body":"` + body + `","level" : 50}`,
+			wantLevel: record.LevelError,
+		},
+		{
+			name:      "nested log level in the tail",
+			line:      `{"body":"` + body + `","log":{"level":"warn"}}`,
+			wantLevel: record.LevelWarn,
+		},
+		{
+			name:      "level key with an unknown value is skipped",
+			line:      `{"level":"loud","body":"` + body + `","severity":"critical"}`,
+			wantLevel: record.LevelFatal,
+		},
+		{
+			name:      "level beyond the tail is not found",
+			line:      `{"body":"` + body + `","level":"fatal","pad":"` + strings.Repeat("B", 1<<20) + `"}`,
+			wantLevel: record.LevelNone,
+		},
+		{
+			name:      "line that is not json keeps no level",
+			line:      "plain " + body + ` "level":"fatal"`,
+			wantLevel: record.LevelNone,
+		},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, eol := range []string{"\n", "\r"} {
+				recs, stats := readAll(t, tc.line+eol+"ERROR next"+eol)
+				if len(recs) != 2 || stats.Truncated != 1 || stats.Lines != 2 {
+					t.Fatalf("records = %d, stats = %+v, want 2 records and one truncated line", len(recs), stats)
+				}
+				if recs[0].Level != tc.wantLevel {
+					t.Errorf("level = %v, want %v", recs[0].Level, tc.wantLevel)
+				}
+				if tc.wantMsg != "" && recs[0].Message != tc.wantMsg {
+					t.Errorf("message = %.40q, want %q", recs[0].Message, tc.wantMsg)
+				}
+				if recs[1].Line != 2 || recs[1].Level != record.LevelError {
+					t.Errorf("next record = line %d level %v, want line 2 level error", recs[1].Line, recs[1].Level)
+				}
+			}
+		})
+	}
 }

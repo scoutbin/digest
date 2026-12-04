@@ -10,7 +10,11 @@ import (
 
 const (
 	maxLine = 1 << 20
-	bom     = "\xEF\xBB\xBF"
+	// tailSize is how much of the end of a cut line is kept. Loggers write
+	// metadata such as the level and the time after the payload, and a few KiB
+	// holds them.
+	tailSize = 4 << 10
+	bom      = "\xEF\xBB\xBF"
 )
 
 // Stats counts what a Reader has consumed so far. Lines includes blank lines.
@@ -24,6 +28,8 @@ type Stats struct {
 type Reader struct {
 	br         *bufio.Reader
 	buf        []byte
+	tail       []byte // end of the cut-off part of the last line read
+	cut        bool   // the last line read was cut at maxLine
 	stats      Stats
 	pending    Record
 	hasPending bool
@@ -122,6 +128,9 @@ func (r *Reader) Next() (Record, error) {
 			continue
 		}
 		rec := Parse(line)
+		if r.cut && rec.Format == FormatText && strings.HasPrefix(line, "{") {
+			recoverCut(&rec, line, string(r.tail))
+		}
 		r.owner = ownerNone
 		switch {
 		case act == actBegin:
@@ -394,36 +403,59 @@ func isNameByte(c byte) bool {
 	return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || isDigit(c) || c == '_' || c == '$' || c == '.'
 }
 
-// readLine returns one line without its terminator, cut at maxLine bytes.
+// readLine returns one line without its terminator, cut at maxLine bytes. A
+// line ends at \n, \r\n or a lone \r. For a cut line, tail holds the last
+// tailSize bytes of what was cut off.
 func (r *Reader) readLine() (string, error) {
-	r.buf = r.buf[:0]
-	over := false
+	r.buf, r.tail, r.cut = r.buf[:0], r.tail[:0], false
 	for {
-		frag, err := r.br.ReadSlice('\n')
-		if room := maxLine + 2 - len(r.buf); len(frag) > room {
-			frag, over = frag[:room], true
+		if r.br.Buffered() == 0 {
+			if _, err := r.br.Peek(1); err != nil {
+				if err == io.EOF && len(r.buf) > 0 {
+					break
+				}
+				return "", err
+			}
 		}
-		r.buf = append(r.buf, frag...)
-		if err == bufio.ErrBufferFull {
+		data, _ := r.br.Peek(r.br.Buffered())
+		end, ended := len(data), false
+		if i := bytes.IndexByte(data, '\n'); i >= 0 {
+			end, ended = i, true
+		}
+		if i := bytes.IndexByte(data[:end], '\r'); i >= 0 {
+			end, ended = i, true
+		}
+		r.keep(data[:end])
+		if !ended {
+			r.br.Discard(end)
 			continue
 		}
-		if err == io.EOF && len(r.buf) == 0 {
-			return "", io.EOF
-		}
-		if err != nil && err != io.EOF {
-			return "", err
+		cr := data[end] == '\r'
+		r.br.Discard(end + 1)
+		if next, err := r.br.Peek(1); cr && err == nil && next[0] == '\n' {
+			r.br.Discard(1)
 		}
 		break
 	}
-	line := r.buf
-	if !over {
-		line = bytes.TrimSuffix(line, []byte("\n"))
-		line = bytes.TrimSuffix(line, []byte("\r"))
-	}
 	r.stats.Lines++
-	if len(line) > maxLine {
-		line = line[:maxLine]
+	if r.cut {
 		r.stats.Truncated++
 	}
-	return strings.ToValidUTF8(string(line), string(utf8.RuneError)), nil
+	return strings.ToValidUTF8(string(r.buf), string(utf8.RuneError)), nil
+}
+
+// keep adds a piece of the current line to the line buffer up to maxLine bytes
+// and the rest to the tail.
+func (r *Reader) keep(piece []byte) {
+	n := min(maxLine-len(r.buf), len(piece))
+	r.buf = append(r.buf, piece[:n]...)
+	piece = piece[n:]
+	if len(piece) == 0 {
+		return
+	}
+	r.cut = true
+	r.tail = append(r.tail, piece[max(0, len(piece)-tailSize):]...)
+	if len(r.tail) > tailSize {
+		r.tail = r.tail[:copy(r.tail, r.tail[len(r.tail)-tailSize:])]
+	}
 }

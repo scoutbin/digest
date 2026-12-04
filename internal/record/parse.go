@@ -172,6 +172,83 @@ func parseJSON(line string) (Record, bool) {
 	return newRecord(FormatJSON, fields, logLevel), true
 }
 
+// recoverCut takes the level and message of a JSON line that was cut at the
+// line limit, which no longer parses. head is the kept start of the line and
+// tail the end of the part that was cut off. A key anywhere in them counts, so
+// a match inside a string value may raise the level.
+func recoverCut(rec *Record, head, tail string) {
+	if level := cutLevel(head, tail); level != LevelNone {
+		rec.Level = level
+	}
+	for _, key := range msgKeys {
+		for off := 0; ; {
+			f, next, ok := nextKeyValue(head, off, key)
+			if !ok {
+				break
+			}
+			if f.Kind == KindString {
+				rec.Message = f.Value
+				return
+			}
+			off = next
+		}
+	}
+}
+
+// cutLevel returns the level of the first level key that has one in head or
+// tail.
+func cutLevel(head, tail string) Level {
+	for _, key := range levelKeys {
+		for _, part := range [...]string{head, tail} {
+			for off := 0; ; {
+				f, next, ok := nextKeyValue(part, off, key)
+				if !ok {
+					break
+				}
+				if level := fieldLevel(f); level != LevelNone {
+					return level
+				}
+				off = next
+			}
+		}
+	}
+	return LevelNone
+}
+
+// nextKeyValue finds `"key": value` in s from off on, where the value is a
+// string or a number, and returns the offset after it.
+func nextKeyValue(s string, off int, key string) (Field, int, bool) {
+	const space = " \t\r\n"
+	quoted := `"` + key + `"`
+	for {
+		i := strings.Index(s[off:], quoted)
+		if i < 0 {
+			return Field{}, 0, false
+		}
+		off += i + len(quoted)
+		rest, ok := strings.CutPrefix(strings.TrimLeft(s[off:], space), ":")
+		if !ok {
+			continue
+		}
+		rest = strings.TrimLeft(rest, space)
+		switch {
+		case strings.HasPrefix(rest, `"`):
+			q, err := strconv.QuotedPrefix(rest)
+			if err != nil {
+				continue
+			}
+			v, err := strconv.Unquote(q)
+			if err != nil {
+				continue
+			}
+			return Field{key, KindString, v}, len(s) - len(rest) + len(q), true
+		case rest != "" && isDigit(rest[0]):
+			n := len(rest) - len(strings.TrimLeft(rest, "0123456789."))
+			return Field{key, KindNumber, rest[:n]}, len(s) - len(rest) + n, true
+		}
+	}
+}
+
 func jsonField(key string, v any) Field {
 	switch v := v.(type) {
 	case string:
