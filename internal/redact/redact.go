@@ -234,6 +234,12 @@ func valueSpan(s string, open [len(openers)]int, from int, query bool, class key
 	if from >= len(s) {
 		return 0, 0
 	}
+	// Go prints a header as a list, Authorization:[Bearer token], so the
+	// scheme sits behind the bracket, which then counts as open for the value.
+	if class == keyAuthorization && !query && s[from] == '[' && from+1 < len(s) {
+		from++
+		open[strings.IndexByte(openers, '[')]++
+	}
 	if start, end, ok := quotedSpan(s, from); ok {
 		return start, end
 	}

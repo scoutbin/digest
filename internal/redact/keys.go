@@ -1,6 +1,7 @@
 package redact
 
 import (
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -17,7 +18,20 @@ const (
 
 var credentialWords = wordSet("password passwords passphrase passwd pwd pw pass secret token auth authorization cookie session key apikey credential credentials signature private bearer jwt otp cvv ssn")
 
-var personalWords = wordSet("iban phone mobile email address street postcode postal birth dob passport card")
+var personalWords = wordSet("iban phone phonenumber tel telephone msisdn mobile email mail address street postcode postal zip zipcode birth birthdate dob passport card")
+
+// Single-word compounds such as accesstoken or PHPSESSID have no boundary to
+// split on. Only fragments absent from ordinary words match inside a word
+// (key would hit keyboard, pass would hit bypass); token and secret match only
+// at its end, so tokens, tokenizer and secretary stay visible.
+var credentialFragments = []string{"password", "passwd", "passphrase", "sessionid", "sessid", "apikey", "privatekey", "secretkey"}
+
+var credentialSuffixes = []string{"token", "secret"}
+
+func isCredentialCompound(w string) bool {
+	return slices.ContainsFunc(credentialFragments, func(f string) bool { return strings.Contains(w, f) }) ||
+		slices.ContainsFunc(credentialSuffixes, func(f string) bool { return strings.HasSuffix(w, f) })
+}
 
 func wordSet(list string) map[string]struct{} {
 	set := map[string]struct{}{}
@@ -38,7 +52,7 @@ func classify(key string) keyClass {
 		if w == "authorization" {
 			return keyAuthorization
 		}
-		if _, ok := credentialWords[w]; ok {
+		if _, ok := credentialWords[w]; ok || isCredentialCompound(w) {
 			class = keyCredential
 		} else if _, ok := personalWords[w]; ok && class == keyNone {
 			class = keyPersonal
