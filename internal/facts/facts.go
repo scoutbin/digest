@@ -237,11 +237,18 @@ func perMinute(records int, span time.Duration) float64 {
 // record's time, level and message keys, cut to maxSampleLen runes.
 func sample(rec record.Record) string {
 	var parts []string
-	if msg := redact.Text(rec.Message); msg != "" {
+	size := 0
+	if msg := redact.Bound(rec.Message, redact.Text); msg != "" {
 		parts = append(parts, msg)
+		size = len(msg)
 	}
 	for _, f := range rec.Extra() {
-		parts = append(parts, quoteIfAmbiguous(redact.Text(f.Key))+"="+fieldValue(f))
+		if size > maxSampleLen {
+			break
+		}
+		part := quoteIfAmbiguous(redact.Bound(f.Key, redact.Text)) + "=" + fieldValue(f)
+		parts = append(parts, part)
+		size += len(part) + 1
 	}
 	return cut(strings.Join(parts, " "))
 }

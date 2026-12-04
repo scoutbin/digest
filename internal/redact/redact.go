@@ -35,9 +35,49 @@ func Field(key string, kind Kind, value string) string {
 	}
 	class := classify(key)
 	if class == keyNone {
-		return Text(value)
+		return Bound(value, Text)
 	}
-	return sensitive(class, value).mask
+	w, _ := window(value)
+	return sensitive(class, w).mask
+}
+
+// Window is the most input bytes Bound masks.
+const Window = 4096
+
+// guard is how much of the masked tail Bound drops. A secret made of several
+// words and shorter than guard that crosses the end of the window can leave a
+// fragment there that no shape recognises.
+const guard = 256
+
+// Bound applies mask to s, bounding the work for long input. Input longer than
+// Window is cut back to the last whitespace before it, so a word crossing the
+// cut is dropped whole instead of masked as a fragment, and the end of the
+// masked output is dropped too. A single word longer than Window yields "".
+func Bound(s string, mask func(string) string) string {
+	w, cut := window(s)
+	out := mask(w)
+	if !cut {
+		return out
+	}
+	if len(out) <= guard {
+		return ""
+	}
+	end := len(out) - guard
+	for !utf8.RuneStart(out[end]) {
+		end--
+	}
+	return out[:end]
+}
+
+func window(s string) (string, bool) {
+	if len(s) <= Window {
+		return s, false
+	}
+	end := Window
+	for !utf8.RuneStart(s[end]) {
+		end--
+	}
+	return s[:max(strings.LastIndexFunc(s[:end], unicode.IsSpace), 0)], true
 }
 
 // sensitive masks the whole value of a sensitive key.

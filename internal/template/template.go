@@ -32,9 +32,7 @@ var (
 // become their kind placeholder. Numbers and ids come last and apply per path segment, so
 // the earlier placeholders are never rewritten.
 func Build(message string) string {
-	s := maskQuoted(message)
-	s = redact.Placeholders(rewrite(s, addressWord))
-	s = rewrite(s, placeholderWord)
+	s := redact.Bound(message, build)
 	if len(s) > maxLen {
 		n := maxLen
 		for !utf8.RuneStart(s[n]) {
@@ -44,6 +42,12 @@ func Build(message string) string {
 		s = strings.Clone(s[:n])
 	}
 	return s
+}
+
+func build(message string) string {
+	s := maskQuoted(message)
+	s = redact.Placeholders(rewrite(s, addressWord))
+	return rewrite(s, placeholderWord)
 }
 
 // maskQuoted replaces quoted spans with <str>. A quoted key stays, because
