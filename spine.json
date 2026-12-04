@@ -7,6 +7,7 @@
   "channels": {
     "homebrew": { "tap": "scoutbin/homebrew-tap" },
     "npm": { "package": "@scoutbin/digest" },
+    "chocolatey": { "id": "scoutbin-digest" },
     "action": true
   }
 }
