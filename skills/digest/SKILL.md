@@ -1,0 +1,10 @@
+---
+name: digest
+description: Summarizes large logs (JSON, logfmt or plain text) into level counts, time span and repeated warn/error groups with path:line samples. Use before reading a big log, when triaging failures, or to gate CI on error levels.
+license: Apache-2.0
+compatibility: Requires the digest CLI (brew install scoutbin/tap/digest or npm install -g @scoutbin/digest).
+---
+
+Run `digest --json <file...>` (or pipe into `digest --json`) and reason over the problem groups before opening raw lines; jump to a group's `path:line` for detail.
+
+Gate with `digest --fail-on error <file>`: exit 1 means records at or above the level, 2 is a usage or read error. The summary is on stdout, diagnostics on stderr.
