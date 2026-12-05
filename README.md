@@ -133,6 +133,10 @@ go test ./test/examples -run TestNativeGoldens -update
 
 `scripts/check-examples.sh` recaptures into a temp dir and checks that counts, formats, levels and groups still match the goldens. Normal CI needs only Go.
 
+## Behaviour
+
+[pin.lock](pin.lock) records what a typical digest run does on Linux, and CI enforces it with [pin](https://github.com/scoutbin/pin) on every change. digest makes no network connections, writes no files and starts no programs. The run is [scripts/pin-run.sh](scripts/pin-run.sh).
+
 ## Feedback
 
 Report bugs and request features in [GitHub Issues](https://github.com/scoutbin/digest/issues). See [CONTRIBUTING.md](https://github.com/scoutbin/.github/blob/main/CONTRIBUTING.md) for what a good report includes. digest does not accept pull requests. Report security vulnerabilities as described in [SECURITY.md](https://github.com/scoutbin/.github/blob/main/SECURITY.md).
