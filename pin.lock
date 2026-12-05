@@ -1,2 +1,2 @@
-pin-lock 1 observed=network,process,file
+pin-lock 2 observed=network,process,file
 (unattributed) - start ./bin/digest by dash
