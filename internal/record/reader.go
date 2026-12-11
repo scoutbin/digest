@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"io"
 	"strings"
-	"unicode/utf8"
 )
 
 const (
@@ -441,7 +440,7 @@ func (r *Reader) readLine() (string, error) {
 	if r.cut {
 		r.stats.Truncated++
 	}
-	return strings.ToValidUTF8(string(r.buf), string(utf8.RuneError)), nil
+	return strings.ToValidUTF8(string(r.buf), "\uFFFD"), nil
 }
 
 // keep adds a piece of the current line to the line buffer up to maxLine bytes

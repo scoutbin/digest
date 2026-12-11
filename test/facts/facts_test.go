@@ -342,7 +342,7 @@ func BenchmarkRead(b *testing.B) {
 		input := in.String()
 		b.Run(tc.name, func(b *testing.B) {
 			b.SetBytes(int64(len(input)))
-			for range b.N {
+			for b.Loop() {
 				a := facts.New()
 				if err := a.Read("-", strings.NewReader(input)); err != nil {
 					b.Fatal(err)

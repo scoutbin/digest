@@ -49,7 +49,7 @@ func BenchmarkText(b *testing.B) {
 	for _, tc := range testcases {
 		b.Run(tc.name, func(b *testing.B) {
 			b.SetBytes(int64(len(tc.line)))
-			for range b.N {
+			for b.Loop() {
 				redact.Text(tc.line)
 			}
 		})

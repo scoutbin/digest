@@ -1,10 +1,6 @@
 package redact
 
-import "strings"
-
-var callingCodes = func() map[string]struct{} {
-	codes := map[string]struct{}{}
-	for _, c := range strings.Fields(`
+var callingCodes = wordSet(`
 1 7
 20 27 30 31 32 33 34 36 39 40 41 43 44 45 46 47 48 49
 51 52 53 54 55 56 57 58 60 61 62 63 64 65 66
@@ -27,11 +23,7 @@ var callingCodes = func() map[string]struct{} {
 800 808 850 852 853 855 856 870 878 880 881 882 883 886 888
 960 961 962 963 964 965 966 967 968
 970 971 972 973 974 975 976 977 979
-992 993 994 995 996 998`) {
-		codes[c] = struct{}{}
-	}
-	return codes
-}()
+992 993 994 995 996 998`)
 
 func callingCode(digits []byte) string {
 	for n := 1; n <= 3 && n <= len(digits); n++ {

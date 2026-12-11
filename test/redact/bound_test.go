@@ -5,6 +5,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
+	"github.com/scoutbin/digest/internal/record"
 	"github.com/scoutbin/digest/internal/redact"
 	"github.com/scoutbin/digest/test/internal/straddle"
 )
@@ -55,7 +56,7 @@ func TestBoundNeverShowsPartOfASecret(t *testing.T) {
 				out  string
 			}{
 				{"text", redact.Bound(in, redact.Text)},
-				{"field", redact.Field("note", redact.String, in)},
+				{"field", redact.Field("note", record.KindString, in)},
 			} {
 				if straddle.Leaks(f.out, secret.Value, 5) {
 					t.Fatalf("%s/%s: secret starting %d bytes before the window end leaked: %q", secret.Name, f.name, k, f.out)
@@ -67,7 +68,7 @@ func TestBoundNeverShowsPartOfASecret(t *testing.T) {
 
 func TestFieldUnderSensitiveKeyIsMaskedWhenLong(t *testing.T) {
 	long := strings.Repeat("hunter2 ", 10*redact.Window)
-	if got := redact.Field("password", redact.String, long); got != "<secret>" {
+	if got := redact.Field("password", record.KindString, long); got != "<secret>" {
 		t.Errorf("got %q", got)
 	}
 }

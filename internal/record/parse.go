@@ -376,28 +376,26 @@ func inRange(t time.Time) time.Time {
 }
 
 func parseLevel(name string) Level {
-	if len(name) > maxLevelName {
-		return LevelNone
-	}
-	return levelByName[strings.ToLower(name)]
+	return lookupLevel(name, nil)
 }
 
 // parseFieldLevel reads the level value of a JSON or logfmt field.
 func parseFieldLevel(name string) Level {
-	if len(name) > maxLevelName {
-		return LevelNone
-	}
-	name = strings.ToLower(name)
-	return cmp.Or(levelByName[name], fieldLevelByName[name])
+	return lookupLevel(name, fieldLevelByName)
 }
 
 // parseColonLevel reads a level name that is followed by a colon.
 func parseColonLevel(name string) Level {
+	return lookupLevel(name, colonLevelByName)
+}
+
+// lookupLevel finds name in levelByName, then in extra.
+func lookupLevel(name string, extra map[string]Level) Level {
 	if len(name) > maxLevelName {
 		return LevelNone
 	}
 	name = strings.ToLower(name)
-	return cmp.Or(levelByName[name], colonLevelByName[name])
+	return cmp.Or(levelByName[name], extra[name])
 }
 
 // parseTime reads an ISO 8601 date-time and reports whether s is one, whatever

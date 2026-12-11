@@ -7,18 +7,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
-)
 
-// Kind is the JSON kind of a field value. Logfmt values are String.
-type Kind uint8
-
-const (
-	String Kind = iota
-	Number
-	Bool
-	Null
-	Object
-	Array
+	"github.com/scoutbin/digest/internal/record"
 )
 
 // space is the class of runes unicode.IsSpace accepts. RE2 \s is ASCII-only and omits \v.
@@ -29,8 +19,8 @@ const space = `[\t\n\v\f\r \x{85}\p{Z}]*`
 var pairKey = regexp.MustCompile(`\\*["']?([\w.-]+)\\*["']?` + space + `(?:[=:]+` + space + `>?` + space + `)+`)
 
 // Field masks the value of one record field.
-func Field(key string, kind Kind, value string) string {
-	if value == "" || kind != String && kind != Number {
+func Field(key string, kind record.Kind, value string) string {
+	if value == "" || kind != record.KindString && kind != record.KindNumber {
 		return value
 	}
 	class := classify(key)

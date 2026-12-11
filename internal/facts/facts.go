@@ -15,19 +15,10 @@ import (
 )
 
 const (
-	maxGroups      = 10000
-	maxSampleLen   = 200
-	sampleEllipsis = "..."
+	maxGroups    = 10000
+	maxTextRunes = 200
+	ellipsis     = "..."
 )
-
-var redactKinds = [...]redact.Kind{
-	record.KindString: redact.String,
-	record.KindNumber: redact.Number,
-	record.KindBool:   redact.Bool,
-	record.KindNull:   redact.Null,
-	record.KindObject: redact.Object,
-	record.KindArray:  redact.Array,
-}
 
 // Levels counts records per level, indexed by record.Level.
 type Levels [7]int
@@ -234,7 +225,7 @@ func perMinute(records int, span time.Duration) float64 {
 }
 
 // sample is the masked message followed by the masked fields other than the
-// record's time, level and message keys, cut to maxSampleLen runes.
+// record's time, level and message keys, cut to maxTextRunes runes.
 func sample(rec record.Record) string {
 	var parts []string
 	size := 0
@@ -243,14 +234,14 @@ func sample(rec record.Record) string {
 		size = len(msg)
 	}
 	for _, f := range rec.Extra() {
-		if size > maxSampleLen {
+		if size > maxTextRunes {
 			break
 		}
 		part := quoteIfAmbiguous(redact.Bound(f.Key, redact.Text)) + "=" + fieldValue(f)
 		parts = append(parts, part)
 		size += len(part) + 1
 	}
-	return cut(strings.Join(parts, " "))
+	return Cut(strings.Join(parts, " "))
 }
 
 func quoteIfAmbiguous(s string) string {
@@ -269,26 +260,27 @@ func fieldValue(f record.Field) string {
 	case record.KindNull:
 		return "null"
 	}
-	v := redact.Field(f.Key, redactKinds[f.Kind], f.Value)
+	v := redact.Field(f.Key, f.Kind, f.Value)
 	if f.Kind == record.KindString {
 		return quoteIfAmbiguous(v)
 	}
 	return v
 }
 
-func cut(s string) string {
-	if len(s) <= maxSampleLen {
+// Cut limits s to maxTextRunes runes, ending in an ellipsis when it is longer.
+func Cut(s string) string {
+	if len(s) <= maxTextRunes {
 		return s
 	}
 	runes := 0
 	end := 0
 	for i := range s {
-		if runes == maxSampleLen-len(sampleEllipsis) {
+		if runes == maxTextRunes-len(ellipsis) {
 			end = i
 		}
 		runes++
-		if runes > maxSampleLen {
-			return s[:end] + sampleEllipsis
+		if runes > maxTextRunes {
+			return s[:end] + ellipsis
 		}
 	}
 	return s

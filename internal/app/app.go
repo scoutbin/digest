@@ -102,11 +102,7 @@ func (a *app) run(ctx *cli.Context) error {
 		return nil
 	}
 	if n := atOrAbove(f.Levels, failOn); n > 0 {
-		noun := "records"
-		if n == 1 {
-			noun = "record"
-		}
-		fmt.Fprintf(a.env.Stderr, "fail: %d %s at or above %s (--fail-on %s)\n", n, noun, failOn, failOn)
+		fmt.Fprintf(a.env.Stderr, "fail: %d %s at or above %s (--fail-on %s)\n", n, report.Plural("record", n), failOn, failOn)
 		return &cli.ExitError{Code: 1}
 	}
 	return nil
@@ -180,10 +176,7 @@ func doneMessage(sources []source) string {
 			files++
 		}
 	}
-	noun := "files"
-	if files == 1 {
-		noun = "file"
-	}
+	noun := report.Plural("file", files)
 	switch {
 	case files == len(sources):
 		return fmt.Sprintf("Read %d %s", files, noun)

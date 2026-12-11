@@ -17,8 +17,6 @@ import (
 
 const (
 	width          = 80
-	maxTextRunes   = 200
-	ellipsis       = "..."
 	groupsPerLevel = 10
 	valueCol       = 10
 	sampleLead     = "e.g. "
@@ -57,7 +55,7 @@ type renderer struct {
 func Human(w io.Writer, f facts.Facts, color bool) error {
 	r := &renderer{color: color, f: f}
 	if f.Input.Records == 0 {
-		fmt.Fprintf(&r.b, "no records (%d %s read)\n", f.Input.Lines, plural("line", f.Input.Lines))
+		fmt.Fprintf(&r.b, "no records (%d %s read)\n", f.Input.Lines, Plural("line", f.Input.Lines))
 	} else {
 		r.groups()
 		if len(f.Sources) > 1 {
@@ -102,7 +100,7 @@ func (r *renderer) level(l record.Level, groups []facts.Group) {
 	records := r.f.Levels[l]
 	r.line(fmt.Sprintf("%s  %d %s, %d %s",
 		r.paint(headerStyle(l), strings.ToUpper(l.String())),
-		records, plural("record", records), len(groups), plural("group", len(groups))))
+		records, Plural("record", records), len(groups), Plural("group", len(groups))))
 	shown := groups[:min(len(groups), groupsPerLevel)]
 	for _, g := range shown {
 		r.group(g)
@@ -113,13 +111,13 @@ func (r *renderer) level(l record.Level, groups []facts.Group) {
 			hidden += g.Count
 		}
 		r.line(fmt.Sprintf("%s+%d more %s (%d %s), see --json",
-			r.indent(), len(rest), plural("group", len(rest)), hidden, plural("record", hidden)))
+			r.indent(), len(rest), Plural("group", len(rest)), hidden, Plural("record", hidden)))
 	}
 }
 
 func (r *renderer) group(g facts.Group) {
 	indent := r.indent()
-	r.wrapped(fmt.Sprintf("  %*d  ", r.countW, g.Count), indent, cut(g.Template))
+	r.wrapped(fmt.Sprintf("  %*d  ", r.countW, g.Count), indent, facts.Cut(g.Template))
 
 	window, loc := r.window(g), r.location(g)
 	switch {
@@ -205,9 +203,9 @@ func (r *renderer) sources() {
 func (r *renderer) summary() {
 	r.section()
 	in := r.f.Input
-	records := fmt.Sprintf("%d in %d %s", in.Records, in.Lines, plural("line", in.Lines))
+	records := fmt.Sprintf("%d in %d %s", in.Records, in.Lines, Plural("line", in.Lines))
 	if in.Continuations > 0 {
-		records += fmt.Sprintf(", %d continuation %s", in.Continuations, plural("line", in.Continuations))
+		records += fmt.Sprintf(", %d continuation %s", in.Continuations, Plural("line", in.Continuations))
 	}
 	r.row("records:", records)
 	r.row("formats:", fmt.Sprintf("json %d  logfmt %d  text %d",
@@ -235,17 +233,17 @@ func (r *renderer) summary() {
 func (r *renderer) notes() {
 	var notes []string
 	if n := r.f.Input.Unrecognized; n > 0 {
-		notes = append(notes, fmt.Sprintf("%d unrecognized %s (no timestamp or level)", n, plural("record", n)))
+		notes = append(notes, fmt.Sprintf("%d unrecognized %s (no timestamp or level)", n, Plural("record", n)))
 	}
 	if n := r.f.Input.Truncated; n > 0 {
 		verb := "were"
 		if n == 1 {
 			verb = "was"
 		}
-		notes = append(notes, fmt.Sprintf("%d %s longer than 1 MiB %s cut", n, plural("line", n), verb))
+		notes = append(notes, fmt.Sprintf("%d %s longer than 1 MiB %s cut", n, Plural("line", n), verb))
 	}
 	if r.f.GroupsCapped {
-		notes = append(notes, fmt.Sprintf("group limit of %d reached, %d %s not grouped", len(r.f.Groups), r.f.Ungrouped, plural("record", r.f.Ungrouped)))
+		notes = append(notes, fmt.Sprintf("group limit of %d reached, %d %s not grouped", len(r.f.Groups), r.f.Ungrouped, Plural("record", r.f.Ungrouped)))
 	}
 	if len(notes) == 0 {
 		return
@@ -263,7 +261,7 @@ func (r *renderer) notes() {
 func (r *renderer) elapsed() {
 	n := len(r.f.Sources)
 	r.section()
-	r.line(fmt.Sprintf("read and parsed %d %s in %d ms", n, plural("file", n), r.f.Elapsed.Milliseconds()))
+	r.line(fmt.Sprintf("read and parsed %d %s in %d ms", n, Plural("file", n), r.f.Elapsed.Milliseconds()))
 }
 
 func (r *renderer) line(s string) {
@@ -332,7 +330,8 @@ func countStyle(l record.Level, n int) string {
 	return ""
 }
 
-func plural(noun string, n int) string {
+// Plural returns noun, pluralized with an s unless n is 1.
+func Plural(noun string, n int) string {
 	if n == 1 {
 		return noun
 	}
@@ -396,14 +395,6 @@ func wrap(s string, width int) []string {
 		}
 	}
 	return append(lines, line)
-}
-
-// cut limits s to maxTextRunes runes, ending in an ellipsis when it is longer.
-func cut(s string) string {
-	if utf8.RuneCountInString(s) <= maxTextRunes {
-		return s
-	}
-	return string([]rune(s)[:maxTextRunes-len(ellipsis)]) + ellipsis
 }
 
 // escaped reports whether r is a control, bidi control or line/paragraph
