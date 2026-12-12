@@ -241,13 +241,13 @@ func jwt(s source) val {
 }
 
 func userinfo(s source) val {
-	const rest = "@hooks.example.org:8443/repo.git"
+	const rest, tplRest = "@hooks.example.org:8443/repo.git", "@hooks.example.org:<num>/repo.git"
 	user, mask := pick(s, "ci", "deploy"), "***"
 	if s.IntN(2) == 0 {
 		user += ":" + pick(s, "s3cr3t", "hunter2")
 		mask += ":***"
 	}
-	return val{text: "https://" + user + rest, tpl: "https://<userinfo>" + rest, sample: "https://" + mask + rest}
+	return val{text: "https://" + user + rest, tpl: "https://<userinfo>" + tplRest, sample: "https://" + mask + rest}
 }
 
 func token(s source) val {

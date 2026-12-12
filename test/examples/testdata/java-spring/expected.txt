@@ -11,7 +11,7 @@ ERROR   8  -:157  Servlet.service() for servlet [dispatcherServlet] in context w
 ERROR   3  -:91  Unexpected error occurred in scheduled task
            12:01:40.000 → 12:07:20.274  -:91 → 459
            e.g. Unexpected error occurred in scheduled task
-ERROR   2  -:178  Clone failed for ssh://<userinfo>@git.example.com:22/repo.git
+ERROR   2  -:178  Clone failed for ssh://<userinfo>@git.example.com:<num>/repo.git
            12:03:20.000 → 12:08:20.137  -:178 → 642
            e.g. Clone failed for ssh://***:***@git.example.com:22/repo.git
 ERROR   1  -:707  Out of memory while building report
@@ -46,7 +46,7 @@ WARN    2  -:140  Refund held for iban <iban>
 WARN    2  -:148  Card <card> declined by issuer
            12:02:50.000 → 12:06:30.137  -:148 → 362
            e.g. Card **** **** **** *** declined by issuer
-WARN    1  -:21  Datasource configured with jdbc:postgresql://db.internal:5432/shop?user=app&password=<secret>
+WARN    1  -:21  Datasource configured with jdbc:postgresql://db.internal:<num>/shop?user=app&password=<secret>
            12:00:05.000                 -:21
            e.g. Datasource configured with
                 jdbc:postgresql://db.internal:5432/shop?user=app&password=<secret>

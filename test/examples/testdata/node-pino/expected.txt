@@ -5,7 +5,7 @@ FATAL   1  -:403  payment reconciliation aborted on <id> for card <card>
                 for card ****-****-****-****-*** pid=173
                 hostname=billing-2cdde2a29-vaawc billingAddress=<personal>
                 password="" version=1.2.3 exitCode...
-FATAL   1  -:408  failed to fetch config from https://<userinfo>@hooks.example.org:8443/repo.git
+FATAL   1  -:408  failed to fetch config from https://<userinfo>@hooks.example.org:<num>/repo.git
            -:408
            e.g. failed to fetch config from
                 https://***:***@hooks.example.org:8443/repo.git
@@ -21,7 +21,7 @@ ERROR   6  -:73  upstream timeout calling <ip> after <num>
                 hostname=worker-queue-659a4e0fa-yczd0 remoteAddress=35.*.*.*
                 authorization="Bearer ***" upstreamHost=billing.internal
                 attempt=3 refres...
-ERROR   2  -:122  clone failed for https://<userinfo>@hooks.example.org:8443/repo.git
+ERROR   2  -:122  clone failed for https://<userinfo>@hooks.example.org:<num>/repo.git
            12:03:20.000 → 12:08:20.037  -:122 → 347
            e.g. clone failed for https://***@hooks.example.org:8443/repo.git
                 pid=969 hostname=worker-queue-7090061d2-x80t0 durationMs=843

@@ -218,10 +218,10 @@ func jwt(s source) val {
 	return masked(segment("eyJ")+"."+segment("eyJ")+"."+segment(""), "jwt", "eyJ***.***.***")
 }
 
-var userinfoTargets = []struct{ scheme, rest string }{
-	{"https", "git.example.com/repo.git"},
-	{"ssh", "git.example.com:22/repo.git"},
-	{"jdbc:mysql", "db.internal:3306/shop"},
+var userinfoTargets = []struct{ scheme, rest, tplRest string }{
+	{"https", "git.example.com/repo.git", "git.example.com/repo.git"},
+	{"ssh", "git.example.com:22/repo.git", "git.example.com:<num>/repo.git"},
+	{"jdbc:mysql", "db.internal:3306/shop", "db.internal:<num>/shop"},
 }
 
 func userinfo(s source) val {
@@ -233,14 +233,14 @@ func userinfo(s source) val {
 	}
 	return val{
 		text:   t.scheme + "://" + user + "@" + t.rest,
-		tpl:    t.scheme + "://<userinfo>@" + t.rest,
+		tpl:    t.scheme + "://<userinfo>@" + t.tplRest,
 		sample: t.scheme + "://" + mask + "@" + t.rest,
 	}
 }
 
 func jdbcQuery(s source) val {
-	const url = "jdbc:postgresql://db.internal:5432/shop?user=app&password="
-	return val{text: url + secret(s).text, tpl: url + "<secret>", sample: url + "<secret>"}
+	const url, tplURL = "jdbc:postgresql://db.internal:5432/shop?user=app&password=", "jdbc:postgresql://db.internal:<num>/shop?user=app&password="
+	return val{text: url + secret(s).text, tpl: tplURL + "<secret>", sample: url + "<secret>"}
 }
 
 func token(s source) val {

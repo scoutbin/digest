@@ -166,14 +166,16 @@ func parameters(s source) val {
 
 func userinfo(s source) val {
 	scheme := pick(s, "https", "http")
-	host := pick(s, "hooks.example.org:8443", "billing.example.com")
-	rest := "@" + host + pick(s, "/hook", "/events")
+	hosts := []struct{ text, tpl string }{{"hooks.example.org:8443", "hooks.example.org:<num>"}, {"billing.example.com", "billing.example.com"}}
+	host := hosts[s.IntN(len(hosts))]
+	path := pick(s, "/hook", "/events")
+	rest, tplRest := "@"+host.text+path, "@"+host.tpl+path
 	user, mask := pick(s, "ci", "deploy"), "***"
 	if s.IntN(2) == 0 {
 		user += ":" + pick(s, "s3cr3t", "hunter2")
 		mask += ":***"
 	}
-	return val{text: scheme + "://" + user + rest, tpl: scheme + "://<userinfo>" + rest, sample: scheme + "://" + mask + rest}
+	return val{text: scheme + "://" + user + rest, tpl: scheme + "://<userinfo>" + tplRest, sample: scheme + "://" + mask + rest}
 }
 
 func apiKey(s source) val {

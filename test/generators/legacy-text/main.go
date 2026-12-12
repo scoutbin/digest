@@ -114,14 +114,15 @@ func email(s source) val {
 
 func userinfo(s source) val {
 	scheme := pick(s, "https", "http", "ssh")
-	host := pick(s, "git.example.com", "hooks.example.org:8443")
+	hosts := []struct{ text, tpl string }{{"git.example.com", "git.example.com"}, {"hooks.example.org:8443", "hooks.example.org:<num>"}}
+	host := hosts[s.IntN(len(hosts))]
 	path := pick(s, "/repo.git", "/hook")
 	user, mask := pick(s, "ci", "deploy"), "***"
 	if s.IntN(2) == 0 {
 		user += ":" + pick(s, "s3cr3t", "hunter2")
 		mask += ":***"
 	}
-	return val{scheme + "://" + user + "@" + host + path, scheme + "://<userinfo>@" + host + path, scheme + "://" + mask + "@" + host + path}
+	return val{scheme + "://" + user + "@" + host.text + path, scheme + "://<userinfo>@" + host.tpl + path, scheme + "://" + mask + "@" + host.text + path}
 }
 
 func token(s source) val {

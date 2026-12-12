@@ -10,7 +10,7 @@ ERROR  14  -:229  unhandled error while processing <id>
 ERROR   5  -:29  order lookup failed for <id>
            12:01:20.000 → 12:08:40.548  -:29 → 399
            e.g. order lookup failed for req_6c447229
-ERROR   4  -:49  redis.exceptions.ConnectionError: Error connecting to cache:6379. Connection refused.
+ERROR   4  -:49  redis.exceptions.ConnectionError: Error connecting to cache:<num>. Connection refused.
            -:49 → 428
            e.g. redis.exceptions.ConnectionError: Error connecting to
                 cache:6379. Connection refused.
@@ -26,10 +26,10 @@ ERROR   2  -:94  payment capture failed for <id>
 ERROR   2  -:110  charge failed for <id>
            12:03:30.000 → 12:07:50.137  -:110 → 368
            e.g. charge failed for req_62e233a4
-ERROR   1  -:85  clone failed for ssh://<userinfo>@hooks.example.org:8443/repo.git
+ERROR   1  -:85  clone failed for ssh://<userinfo>@hooks.example.org:<num>/repo.git
            12:03:10.000                 -:85
            e.g. clone failed for ssh://***@hooks.example.org:8443/repo.git
-ERROR   1  -:389  clone failed for https://<userinfo>@hooks.example.org:8443/repo.git
+ERROR   1  -:389  clone failed for https://<userinfo>@hooks.example.org:<num>/repo.git
            12:08:10.137                 -:389
            e.g. clone failed for https://***:***@hooks.example.org:8443/repo.git
 

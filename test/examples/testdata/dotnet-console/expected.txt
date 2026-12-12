@@ -17,11 +17,11 @@ ERROR   3  -:160  Microsoft.EntityFrameworkCore.Database.Command[20102] Failed e
            e.g. Microsoft.EntityFrameworkCore.Database.Command[20102] Failed
                 executing DbCommand (13ms) [Parameters=[@p0='***@***.org',
                 @p1='<personal>'], CommandType='Text', CommandTimeout='30']
-ERROR   1  -:347  Shop.Api.Webhooks.Dispatcher[0] Webhook delivery failed for http://<userinfo>@hooks.example.org:8443/events
+ERROR   1  -:347  Shop.Api.Webhooks.Dispatcher[0] Webhook delivery failed for http://<userinfo>@hooks.example.org:<num>/events
            -:347
            e.g. Shop.Api.Webhooks.Dispatcher[0] Webhook delivery failed for
                 http://***:***@hooks.example.org:8443/events
-ERROR   1  -:1032  Shop.Api.Webhooks.Dispatcher[0] Webhook delivery failed for https://<userinfo>@hooks.example.org:8443/hook
+ERROR   1  -:1032  Shop.Api.Webhooks.Dispatcher[0] Webhook delivery failed for https://<userinfo>@hooks.example.org:<num>/hook
            -:1032
            e.g. Shop.Api.Webhooks.Dispatcher[0] Webhook delivery failed for
                 https://***:***@hooks.example.org:8443/hook

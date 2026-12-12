@@ -141,8 +141,11 @@ func client(s source) val {
 	return val{text: text, tpl: "<ip>", sample: fmt.Sprintf("%d.*.*.*:%d", first, port)}
 }
 
-// pid is a process id in parentheses, which the template keeps literal.
-var pid = oneOf("(pid:21)", "(pid:22)")
+// pid is a process id in parentheses; the template masks the number after the colon.
+var pid = func(s source) val {
+	n := pick(s, "21", "22")
+	return plain("(pid:"+n+")", "(pid:<num>)")
+}
 
 func email(s source) val {
 	tld := pick(s, "com", "org", "io", "nl")
@@ -207,14 +210,15 @@ func auth(s source) val {
 
 func userinfo(s source) val {
 	scheme := pick(s, "https", "http", "ssh")
-	host := pick(s, "git.example.com", "hooks.example.org:8443")
+	hosts := []struct{ text, tpl string }{{"git.example.com", "git.example.com"}, {"hooks.example.org:8443", "hooks.example.org:<num>"}}
+	host := hosts[s.IntN(len(hosts))]
 	path := pick(s, "/repo.git", "/hook")
 	user, mask := pick(s, "ci", "deploy"), "***"
 	if s.IntN(2) == 0 {
 		user += ":" + pick(s, "s3cr3t", "hunter2")
 		mask += ":***"
 	}
-	return val{text: scheme + "://" + user + "@" + host + path, tpl: scheme + "://<userinfo>@" + host + path, sample: scheme + "://" + mask + "@" + host + path}
+	return val{text: scheme + "://" + user + "@" + host.text + path, tpl: scheme + "://<userinfo>@" + host.tpl + path, sample: scheme + "://" + mask + "@" + host.text + path}
 }
 
 func token(s source) val {
@@ -245,12 +249,14 @@ type kv struct {
 // and the server stack writes untimed records the way uvicorn does and the
 // others the way gunicorn does.
 type tmpl struct {
-	level   string
-	logger  string
-	msg     string
-	fields  []kv
-	trace   []string
-	untimed bool
+	level  string
+	logger string
+	msg    string
+	fields []kv
+	trace  []string
+	// exceptionTpl is the template of the last trace line when it differs from the line itself.
+	exceptionTpl string
+	untimed      bool
 }
 
 var (
@@ -359,7 +365,7 @@ var (
 		{"attempt", number(1, 3)},
 	}}
 	keyDeprecated = tmpl{level: "warn", logger: "shop.auth", msg: "api key {token} is deprecated"}
-	cacheDown     = tmpl{level: "warn", logger: "shop.cache", msg: "cache unavailable, falling back to database", trace: cacheTrace}
+	cacheDown     = tmpl{level: "warn", logger: "shop.cache", msg: "cache unavailable, falling back to database", trace: cacheTrace, exceptionTpl: "redis.exceptions.ConnectionError: Error connecting to cache:<num>. Connection refused."}
 	checkoutError = tmpl{level: "error", logger: "shop.web", msg: "unhandled error while processing {id}", trace: typeErrorTrace, fields: []kv{
 		{"authorization", auth},
 	}}
@@ -529,7 +535,11 @@ func entry(t *tmpl, head string, ms int64, tpl, sample string) []out {
 		var r *rec
 		if own && l == t.trace[0] {
 			exception := t.trace[len(t.trace)-1]
-			r = &rec{level: "error", tpl: exception, sample: clip(exception)}
+			tpl := exception
+			if t.exceptionTpl != "" {
+				tpl = t.exceptionTpl
+			}
+			r = &rec{level: "error", tpl: tpl, sample: clip(exception)}
 		}
 		outs = append(outs, out{l, r})
 	}

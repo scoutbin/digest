@@ -84,7 +84,7 @@ func trim(w, lead, trail string) (pre, core, post string) {
 
 // addressWord replaces the IP addresses and UUIDs among the path segments of w.
 func addressWord(w string) string {
-	return mapPieces(w, addressPiece)
+	return mapPieces(w, "/?&#=", addressPiece)
 }
 
 // addressPiece tries the piece with its brackets kept first, so [::1]:443
@@ -102,17 +102,39 @@ func addressPiece(w string) string {
 
 func placeholderWord(w string) string {
 	pre, core, post := trim(w, lead+brackets, trail+closing)
-	return pre + mapPieces(core, placeholderPiece) + post
+	return pre + mapPieces(core, "/?&#=:", placeholderPiece) + post
 }
 
 func placeholderPiece(p string) string {
 	switch {
+	case isHexID(p):
+		return "<id>"
 	case isNum(p):
 		return "<num>"
 	case isID(p):
 		return "<id>"
 	}
 	return p
+}
+
+// isHexID matches 8+ hex characters mixing digits and letters, such as a
+// short commit or batch id that isNum would read as a number with a unit.
+func isHexID(s string) bool {
+	if len(s) < 8 {
+		return false
+	}
+	var letter, digit bool
+	for i := 0; i < len(s); i++ {
+		switch c := s[i]; {
+		case isDigit(c):
+			digit = true
+		case isHex(c):
+			letter = true
+		default:
+			return false
+		}
+	}
+	return letter && digit
 }
 
 func isID(s string) bool {
@@ -133,9 +155,9 @@ func isID(s string) bool {
 	return letter && digit
 }
 
-// mapPieces applies f to each maximal run of s between the separators / ? & # =.
+// mapPieces applies f to each maximal run of s between the separators in seps.
 // It allocates only when f changes a piece.
-func mapPieces(s string, f func(string) string) string {
+func mapPieces(s, seps string, f func(string) string) string {
 	var b strings.Builder
 	changed := false
 	start, last := 0, 0
@@ -154,7 +176,7 @@ func mapPieces(s string, f func(string) string) string {
 		last = end
 	}
 	for i := 0; i < len(s); i++ {
-		if strings.IndexByte("/?&#=", s[i]) >= 0 {
+		if strings.IndexByte(seps, s[i]) >= 0 {
 			emit(i)
 			start = i + 1
 		}

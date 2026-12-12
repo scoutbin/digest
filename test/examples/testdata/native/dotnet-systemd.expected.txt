@@ -5,7 +5,7 @@ FATAL  1  -:23  Orders.Startup[12] payment provider unavailable, checkout disabl
                disabled
 
 ERROR  1 record, 1 group
-ERROR  1  -:21  Orders.Api[11] payment failed for card <card> Orders.PaymentFailedException: payment failed for card <card> ---> System.Net.Http.HttpRequestException: Connection refused (payments.internal:443) whi...
+ERROR  1  -:21  Orders.Api[11] payment failed for card <card> Orders.PaymentFailedException: payment failed for card <card> ---> System.Net.Http.HttpRequestException: Connection refused (payments.internal:<num>) w...
           -:21
           e.g. Orders.Api[11] payment failed for card **** **** **** ****
                Orders.PaymentFailedException: payment failed for card **** ****

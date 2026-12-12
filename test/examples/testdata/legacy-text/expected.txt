@@ -10,7 +10,7 @@ ERROR  25  -:173  database connection failed after <num>
 ERROR   3  -:39  disk full while writing <str>
            -:39 → 320
            e.g. disk full while writing 'orders'
-ERROR   1  -:82  clone failed for https://<userinfo>@hooks.example.org:8443/hook
+ERROR   1  -:82  clone failed for https://<userinfo>@hooks.example.org:<num>/hook
            12:03:20.000                 -:82
            e.g. clone failed for https://***@hooks.example.org:8443/hook
 ERROR   1  -:326  clone failed for https://<userinfo>@git.example.com/hook
