@@ -1,6 +1,7 @@
 package template_test
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 
@@ -78,4 +79,51 @@ func TestBuild(t *testing.T) {
 			t.Errorf("%q != %q", a, b)
 		}
 	})
+}
+
+func TestBuildNumberMatchesPattern(t *testing.T) {
+	oracle := regexp.MustCompile(`^[+-]?(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?)(?:[A-Za-z]{1,3}|%)?$`)
+	alphabet := []string{"0", "1", "x", "X", "a", "g", ".", "%", "-", "٣"}
+	var words []string
+	var gen func(prefix string, n int)
+	gen = func(prefix string, n int) {
+		if prefix != "" && !strings.HasSuffix(prefix, ".") {
+			words = append(words, prefix)
+		}
+		if n == 0 {
+			return
+		}
+		for _, c := range alphabet {
+			gen(prefix+c, n-1)
+		}
+	}
+	gen("", 5)
+	words = append(words, "0xabcd", "0xZZ", "0xg", "0x", "0X1G", "12.5ms", "1.2.3", "1.5e3", "+0x1F", "0xabcdefg")
+
+	for _, w := range words {
+		if got, want := template.Build(w) == "<num>", oracle.MatchString(w); got != want {
+			t.Errorf("%q: number = %v, want %v", w, got, want)
+		}
+	}
+}
+
+func TestBuildPieces(t *testing.T) {
+	testcases := []struct{ name, in, want string }{
+		{"url query ids", "GET /users/12345/items?page=2&id=a1b2c3d4e5#frag7", "GET /users/<num>/items?page=<num>&id=<id>#frag7"},
+		{"separators only", "/?&#=", "/?&#="},
+		{"leading and trailing separators", "/123/", "/<num>/"},
+		{"consecutive separators", "a//42==x", "a//<num>==x"},
+		{"unchanged", "/api/v1/users", "/api/v1/users"},
+		{"non-ascii pieces", "/héllo/42/wörld", "/héllo/<num>/wörld"},
+		{"uuid path", "/jobs/123e4567-e89b-12d3-a456-426614174000/run", "/jobs/<id>/run"},
+		{"uppercase uuid", "ID=123E4567-E89B-12D3-A456-426614174000", "ID=<id>"},
+		{"uuid one digit short", "12345678-1234-1234-1234-12345678901", "12345678-1234-1234-1234-12345678901"},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := template.Build(tc.in); got != tc.want {
+				t.Errorf("Build(%q) = %q, want %q", tc.in, got, tc.want)
+			}
+		})
+	}
 }

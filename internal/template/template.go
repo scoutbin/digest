@@ -20,9 +20,6 @@ const (
 
 var (
 	quoted = regexp.MustCompile(`(^|[\s=(\[{:,]|=>)("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')`)
-	num    = regexp.MustCompile(`^[+-]?(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?)(?:[A-Za-z]{1,3}|%)?$`)
-	uuid   = regexp.MustCompile(`^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
-	pieces = regexp.MustCompile(`[^/?&#=]+`)
 	// quotedKey matches a quoted word followed by a key separator.
 	quotedKey = regexp.MustCompile(`^(?:"[\w.-]+"|'[\w.-]+')[\t\n\v\f\r \x{85}\p{Z}]*[=:]`)
 )
@@ -53,6 +50,9 @@ func build(message string) string {
 // maskQuoted replaces quoted spans with <str>. A quoted key stays, because
 // redact.Placeholders needs its name to find the value it guards.
 func maskQuoted(s string) string {
+	if strings.IndexByte(s, '"') < 0 && strings.IndexByte(s, '\'') < 0 {
+		return s
+	}
 	var b strings.Builder
 	pos := 0
 	for _, loc := range quoted.FindAllStringSubmatchIndex(s, -1) {
@@ -84,7 +84,7 @@ func trim(w, lead, trail string) (pre, core, post string) {
 
 // addressWord replaces the IP addresses and UUIDs among the path segments of w.
 func addressWord(w string) string {
-	return pieces.ReplaceAllStringFunc(w, addressPiece)
+	return mapPieces(w, addressPiece)
 }
 
 // addressPiece tries the piece with its brackets kept first, so [::1]:443
@@ -93,7 +93,7 @@ func addressPiece(w string) string {
 	for _, set := range [][2]string{{lead, trail}, {lead + brackets, trail + closing}} {
 		if pre, core, post := trim(w, set[0], set[1]); redact.IsIP(core) {
 			return pre + "<ip>" + post
-		} else if uuid.MatchString(core) {
+		} else if isUUID(core) {
 			return pre + "<id>" + post
 		}
 	}
@@ -102,12 +102,12 @@ func addressPiece(w string) string {
 
 func placeholderWord(w string) string {
 	pre, core, post := trim(w, lead+brackets, trail+closing)
-	return pre + pieces.ReplaceAllStringFunc(core, placeholderPiece) + post
+	return pre + mapPieces(core, placeholderPiece) + post
 }
 
 func placeholderPiece(p string) string {
 	switch {
-	case num.MatchString(p):
+	case isNum(p):
 		return "<num>"
 	case isID(p):
 		return "<id>"
@@ -131,4 +131,111 @@ func isID(s string) bool {
 		}
 	}
 	return letter && digit
+}
+
+// mapPieces applies f to each maximal run of s between the separators / ? & # =.
+// It allocates only when f changes a piece.
+func mapPieces(s string, f func(string) string) string {
+	var b strings.Builder
+	changed := false
+	start, last := 0, 0
+	emit := func(end int) {
+		if start == end {
+			return
+		}
+		p := s[start:end]
+		r := f(p)
+		if r == p {
+			return
+		}
+		changed = true
+		b.WriteString(s[last:start])
+		b.WriteString(r)
+		last = end
+	}
+	for i := 0; i < len(s); i++ {
+		if strings.IndexByte("/?&#=", s[i]) >= 0 {
+			emit(i)
+			start = i + 1
+		}
+	}
+	emit(len(s))
+	if !changed {
+		return s
+	}
+	b.WriteString(s[last:])
+	return b.String()
+}
+
+func isHex(c byte) bool {
+	return '0' <= c && c <= '9' || 'a' <= c && c <= 'f' || 'A' <= c && c <= 'F'
+}
+
+func isUUID(s string) bool {
+	if len(s) != 36 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if i == 8 || i == 13 || i == 18 || i == 23 {
+			if s[i] != '-' {
+				return false
+			}
+		} else if !isHex(s[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func isDigit(c byte) bool { return '0' <= c && c <= '9' }
+
+func isLetter(c byte) bool { return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' }
+
+// isNumSuffix reports whether s is empty, a percent sign or one to three letters.
+func isNumSuffix(s string) bool {
+	if s == "" || s == "%" {
+		return true
+	}
+	if len(s) > 3 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if !isLetter(s[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+// isNum matches a signed decimal or 0x hex number with an optional unit suffix.
+func isNum(s string) bool {
+	if s != "" && (s[0] == '+' || s[0] == '-') {
+		s = s[1:]
+	}
+	i := 0
+	for i < len(s) && isDigit(s[i]) {
+		i++
+	}
+	if i == 0 {
+		return false
+	}
+	if j := i + 1; j < len(s) && s[i] == '.' {
+		for j < len(s) && isDigit(s[j]) {
+			j++
+		}
+		if j > i+1 && isNumSuffix(s[j:]) {
+			return true
+		}
+	} else if isNumSuffix(s[i:]) {
+		return true
+	}
+	if len(s) < 3 || s[0] != '0' || s[1] != 'x' && s[1] != 'X' {
+		return false
+	}
+	for k := 3; k <= len(s) && isHex(s[k-1]); k++ {
+		if isNumSuffix(s[k:]) {
+			return true
+		}
+	}
+	return false
 }
