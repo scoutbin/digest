@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"io"
 	"strings"
+	"unicode/utf8"
 )
 
 const (
@@ -439,6 +440,9 @@ func (r *Reader) readLine() (string, error) {
 	r.stats.Lines++
 	if r.cut {
 		r.stats.Truncated++
+	}
+	if utf8.Valid(r.buf) {
+		return string(r.buf), nil
 	}
 	return strings.ToValidUTF8(string(r.buf), "\uFFFD"), nil
 }

@@ -1,6 +1,7 @@
 package record
 
 import (
+	"bytes"
 	"cmp"
 	"encoding/json"
 	"io"
@@ -9,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // clefTime is the time key of Serilog's compact format, which leaves out the
@@ -56,6 +58,9 @@ var levelByNumber = map[string]Level{
 }
 
 const dateLen = len("2006-01-02")
+
+// maxFieldsHint bounds the field slice sized from a count of key separators.
+const maxFieldsHint = 32
 
 // timeLayouts is keyed by the byte after the date.
 var timeLayouts = map[byte][]string{
@@ -143,25 +148,33 @@ func parseJSON(line string) (Record, bool) {
 	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
 		return Record{}, false
 	}
-	var fields []Field
+	fields := make([]Field, 0, min(strings.Count(line, `":`), maxFieldsHint))
 	var logLevel *Field
+	var val jsonValue
 	for dec.More() {
 		tok, err := dec.Token()
 		key, isKey := tok.(string)
 		if err != nil || !isKey {
 			return Record{}, false
 		}
-		var v any
-		if err := dec.Decode(&v); err != nil {
+		if key == "log" && logLevel == nil {
+			var v any
+			if err := dec.Decode(&v); err != nil {
+				return Record{}, false
+			}
+			fields = append(fields, jsonField(key, v))
+			if obj, ok := v.(map[string]any); ok {
+				if level, ok := obj["level"]; ok {
+					f := jsonField("log.level", level)
+					logLevel = &f
+				}
+			}
+			continue
+		}
+		if err := dec.Decode(&val); err != nil {
 			return Record{}, false
 		}
-		fields = append(fields, jsonField(key, v))
-		if obj, ok := v.(map[string]any); ok && key == "log" && logLevel == nil {
-			if level, ok := obj["level"]; ok {
-				f := jsonField("log.level", level)
-				logLevel = &f
-			}
-		}
+		fields = append(fields, val.field(key))
 	}
 	if _, err := dec.Token(); err != nil {
 		return Record{}, false
@@ -247,6 +260,37 @@ func nextKeyValue(s string, off int, key string) (Field, int, bool) {
 			return Field{key, KindNumber, rest[:n]}, len(s) - len(rest) + n, true
 		}
 	}
+}
+
+// jsonValue receives a value as its raw text, which spares decoding nested
+// values into maps and slices that are discarded.
+type jsonValue struct{ raw []byte }
+
+func (v *jsonValue) UnmarshalJSON(b []byte) error {
+	v.raw = b
+	return nil
+}
+
+func (v *jsonValue) field(key string) Field {
+	b := v.raw
+	switch b[0] {
+	case '"':
+		if bytes.IndexByte(b, '\\') < 0 && utf8.Valid(b) {
+			return Field{key, KindString, string(b[1 : len(b)-1])}
+		}
+		var s string
+		_ = json.Unmarshal(b, &s)
+		return Field{key, KindString, s}
+	case 't', 'f':
+		return Field{key, KindBool, string(b)}
+	case 'n':
+		return Field{Key: key, Kind: KindNull}
+	case '{':
+		return Field{Key: key, Kind: KindObject}
+	case '[':
+		return Field{Key: key, Kind: KindArray}
+	}
+	return Field{key, KindNumber, string(b)}
 }
 
 func jsonField(key string, v any) Field {
