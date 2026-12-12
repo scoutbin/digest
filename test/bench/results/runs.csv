@@ -15,3 +15,11 @@ dd49c00a,disk-full,sonnet,with,28518,4,13887
 6c4694c7,healthy,haiku,without,38208,12,52196
 1128ea83,healthy,sonnet,with,28281,8,19563
 a46fe72d,healthy,sonnet,without,32651,10,28808
+38675e0e,db-pool,haiku,with-rerun,70238,10,38746
+0b29731c,db-pool,sonnet,with-rerun,35277,5,17069
+43c76f4d,loud-decoy,haiku,with-rerun,57957,8,36173
+83c9adcc,loud-decoy,sonnet,with-rerun,27150,3,9276
+67b0aa9b,disk-full,haiku,with-rerun,34534,5,22190
+4d58034f,disk-full,sonnet,with-rerun,27042,3,9437
+9ccd6afe,healthy,haiku,with-rerun,50051,12,48937
+855df954,healthy,sonnet,with-rerun,26398,6,14334

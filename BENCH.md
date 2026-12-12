@@ -2,7 +2,7 @@
 
 This benchmark measures whether giving an AI agent `digest` changes how many tokens it spends on finding the root cause of an incident in a log, and whether the answers stay as accurate. Both arms get the same log and the same prompt. The only difference is that one arm may use `digest`.
 
-The run is small on purpose: 16 agents, 8 paired comparisons. It is strong enough to show a consistent direction, but not strong enough to prove an effect at the usual significance threshold. The verdicts below say which claims hold and which do not.
+The run is small on purpose: 16 agents, 8 paired comparisons, plus a rerun of the 8 with-arm agents on a newer digest. It is strong enough to show a direction, but not strong enough to prove an effect at the usual significance threshold. The verdicts below say which claims hold and which do not. The rerun weakens the token result of the first round; see [Rerun](#rerun).
 
 ## Method
 
@@ -126,7 +126,57 @@ Read by hand, all 16 answers identify the correct cause, or the absence of one i
 
 ## Finding about digest
 
-While building the scenarios, digest was found not to template keys such as `cache miss for key sku:48213`. Each distinct key becomes its own group, so a single repeated error can produce thousands of groups. The loud-decoy log keeps this realistic key format, so digest was measured as it behaves today. It still helped there: the with arm used 4-11% fewer tokens.
+While building the scenarios, digest was found not to template keys such as `cache miss for key sku:48213`. Each distinct key became its own group, so a single repeated error produced thousands of groups. The loud-decoy log keeps this realistic key format, so the first round measured digest as it behaved then. It still helped there: the with arm used 4-11% fewer tokens. digest now templates the value after a colon, which the rerun measures.
+
+## Rerun
+
+The 8 with-arm runs were repeated with digest at commit `e1d904b`. That version templates values after a colon (`sku:<num>`), reads mixed hex ids such as `035519fc` as `<id>`, and has a one-line-per-group human layout and a `--level` flag. The prompt, the logs, the models and the grader were unchanged, so the prompt still asks for `--json` and the layout and `--level` were not exercised. The without arm was not rerun, because nothing in it changed.
+
+### What changed in digest's output
+
+| Scenario | JSON output before | JSON output after | Groups before | Groups after |
+|---|---|---|---|---|
+| `db-pool` | 34,650 bytes | 34,650 bytes, identical | 89 | 89 |
+| `loud-decoy` | 1,515,777 bytes | 4,172 bytes | 4,395 | 10 |
+| `disk-full` | 3,674 bytes | 3,674 bytes | 9 | 9, two Batch groups now 114 and 6 instead of 111 and 9 |
+| `healthy` | 2,393 bytes | 2,393 bytes, identical | 6 | 6 |
+
+Only loud-decoy changed in a way an agent could notice. The other three reruns therefore measure run-to-run variation on the same input.
+
+### Per run
+
+| Scenario | Model | Solved | Fields | Tokens, first round | Tokens, rerun | Change | Tool calls | Time (s) |
+|---|---|---|---|---|---|---|---|---|
+| db-pool | haiku | yes | 3/6 | 47,681 | 70,238 | +47% | 10 | 38.7 |
+| db-pool | sonnet | yes | 3/6 | 34,206 | 35,277 | +3% | 5 | 17.1 |
+| loud-decoy | haiku | yes | 6/6 | 40,228 | 57,957 | +44% | 8 | 36.2 |
+| loud-decoy | sonnet | yes | 6/6 | 29,042 | 27,150 | -7% | 3 | 9.3 |
+| disk-full | haiku | yes | 6/6 | 31,420 | 34,534 | +10% | 5 | 22.2 |
+| disk-full | sonnet | yes | 6/6 | 28,518 | 27,042 | -5% | 3 | 9.4 |
+| healthy | haiku | yes | 6/6 | 41,453 | 50,051 | +21% | 12 | 48.9 |
+| healthy | sonnet | yes | 6/6 | 28,281 | 26,398 | -7% | 6 | 14.3 |
+
+No run was flagged by the compliance scan. All 8 runs solved their scenario, with the same field scores as the first round.
+
+### Rerun against the without arm
+
+| Scope | Pairs | With used fewer tokens | Sign test p | Solved only with | Solved only without | McNemar p |
+|---|---|---|---|---|---|---|
+| Overall | 8 | 4/8 | 1.00 | 2 | 0 | 0.50 |
+| Haiku | 4 | 1/4 | 0.63 | 1 | 0 | 1.00 |
+| Sonnet | 4 | 3/4 | 0.63 | 1 | 0 | 1.00 |
+
+Across the 8 rerun pairs the with arm used 328,647 tokens and the without arm 312,383, which is 5% more.
+
+### Verdicts of the rerun
+
+**Run-to-run variation is larger than the effect.** On inputs where digest's output was identical, Haiku's token count moved by +10% to +47% between rounds, and Sonnet's by -7% to +3%. The 7 of 8 trend of the first round does not survive a rerun: the same design now gives 4 of 8. One run per cell cannot separate digest's effect from Haiku's variation.
+
+**The smaller output did not lower Haiku's tokens.** On loud-decoy, digest's output shrank from 1.5 MB to 4 KB and the first digest call now shows every group in full. Haiku still used 44% more tokens than in the first round, because after a correct first read it ran broad `grep` checks over the raw log that returned about 50 KB. That is the agent's choice of follow-up, not digest's output. Sonnet used 7% fewer tokens and one tool call fewer, inside its own variation.
+
+**Sonnet is stable enough to read.** Sonnet with digest used fewer tokens than Sonnet without in 7 of 8 pairs across both rounds, and the one exception is db-pool at +1%. That is consistent, but at 4 pairs per round it is not significant.
+
+**Accuracy is unchanged.** Every with run in both rounds solved its scenario.
 
 ## Reproduce
 
@@ -137,5 +187,6 @@ go run ./test/bench/grade -runs runs.csv
 
 - **Scenarios:** `db-pool`, `loud-decoy`, `disk-full` and `healthy`.
 - **runs.csv columns:** `run_id,scenario,model,arm,tokens,tool_uses,duration_ms,truth,answer,transcript`.
-- **Raw data:** the per-run measures and all 16 answers are in `test/bench/results/`.
-- **Versions:** the runs used digest at commit `89cf536`, built from this repository.
+- **Raw data:** the per-run measures and all 24 answers are in `test/bench/results/`.
+- **Versions:** the first round used digest at commit `89cf536`, the rerun at `e1d904b`, both built from this repository.
+- **Rerun rows:** the rerun rows in `runs.csv` have the arm `with-rerun`.
