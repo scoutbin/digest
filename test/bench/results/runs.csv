@@ -1,0 +1,17 @@
+run_id,scenario,model,arm,tokens,tool_uses,duration_ms
+6426b347,db-pool,haiku,with,47681,8,37958
+b79289d8,db-pool,haiku,without,55628,10,54147
+0f4134ce,db-pool,sonnet,with,34206,5,18051
+b33fd49e,db-pool,sonnet,without,34790,6,22732
+8b216ef7,loud-decoy,haiku,with,40228,7,30966
+eeddbdd3,loud-decoy,haiku,without,42040,8,39338
+85d2616b,loud-decoy,sonnet,with,29042,4,12196
+7f3dd897,loud-decoy,sonnet,without,32712,4,16024
+db391e1d,disk-full,haiku,with,31420,5,19064
+8c0047d0,disk-full,haiku,without,47740,8,31439
+dd49c00a,disk-full,sonnet,with,28518,4,13887
+0360cb22,disk-full,sonnet,without,28614,4,13387
+231cfe1f,healthy,haiku,with,41453,10,51158
+6c4694c7,healthy,haiku,without,38208,12,52196
+1128ea83,healthy,sonnet,with,28281,8,19563
+a46fe72d,healthy,sonnet,without,32651,10,28808
