@@ -66,11 +66,15 @@ kubectl logs web-0 | digest
 digest - extra.log
 digest --json app.log
 digest --fail-on error app.log
+digest --level error app.log
+digest app.log | grep timeout
 ```
 
 - With no path, digest reads stdin. `-` reads stdin too and may appear once. Use `--` before a path that starts with `-` or is named like a command, for example `digest -- version`.
 - Flags may come before or after paths.
 - `--fail-on <level>` exits 1 when a record is at or above `fatal`, `error`, `warn`, `info`, `debug` or `trace`. The summary is still printed to stdout, followed by a `fail:` line on stderr.
+- `--level <level>` shows only groups at or above that level, in the summary and in `--json`. Use `--level error` to cut warn groups. The counts stay whole, and `--fail-on` still looks at every record.
+- Each group starts with a row that holds its level, count, first `path:line` and template, so a `grep` hit stands alone.
 - `--json` prints the same facts as JSON.
 - On a terminal, progress is shown on stderr. Pipes and `--json` stay quiet.
 

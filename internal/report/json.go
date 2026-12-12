@@ -75,8 +75,9 @@ type document struct {
 	Ungrouped    int          `json:"ungrouped"`
 }
 
-// JSON writes f to w as one compact JSON document ending in a newline.
-func JSON(w io.Writer, f facts.Facts) error {
+// JSON writes f to w as one compact JSON document ending in a newline. Groups
+// below min are left out, and the totals stay whole.
+func JSON(w io.Writer, f facts.Facts, min record.Level) error {
 	doc := document{
 		Input: jsonInput{
 			Lines:         f.Input.Lines,
@@ -93,7 +94,7 @@ func JSON(w io.Writer, f facts.Facts) error {
 		Sources:      []jsonSource{},
 		Levels:       levels(f.Levels),
 		Time:         timeFacts(f.Time),
-		Groups:       make([]jsonGroup, len(f.Groups)),
+		Groups:       []jsonGroup{},
 		GroupsCapped: f.GroupsCapped,
 		Ungrouped:    f.Ungrouped,
 	}
@@ -102,8 +103,11 @@ func JSON(w io.Writer, f facts.Facts) error {
 			doc.Sources = append(doc.Sources, jsonSource{Path: s.Path, Lines: s.Lines, Records: s.Records, Levels: levels(s.Levels)})
 		}
 	}
-	for i, g := range f.Groups {
-		doc.Groups[i] = jsonGroup{
+	for _, g := range f.Groups {
+		if g.Level < min {
+			continue
+		}
+		doc.Groups = append(doc.Groups, jsonGroup{
 			Level:    g.Level.String(),
 			Template: g.Template,
 			Count:    g.Count,
@@ -112,7 +116,7 @@ func JSON(w io.Writer, f facts.Facts) error {
 			Last:     location(f.Sources, g.Last),
 			Earliest: timestamp(g.Earliest),
 			Latest:   timestamp(g.Latest),
-		}
+		})
 	}
 	enc := json.NewEncoder(w)
 	enc.SetEscapeHTML(false)

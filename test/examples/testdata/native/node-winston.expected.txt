@@ -1,17 +1,19 @@
 ERROR  2 records, 2 groups
-  1  payment failed for card <card> payment provider request failed
-     12:00:04.250                 -:18
-     e.g. payment failed for card **** **** **** **** payment provider request
-          failed cause={...} service=orders stack="Error: payment provider
-          request failed\n at chargeCard (file:///app/src/story.js:39:...
-  1  payment provider unavailable, refusing new orders
-     12:00:05.000                 -:21
-     e.g. payment provider unavailable, refusing new orders service=orders
+ERROR  1  -:18  payment failed for card <card> payment provider request failed
+          12:00:04.250                 -:18
+          e.g. payment failed for card **** **** **** **** payment provider
+               request failed cause={...} service=orders stack="Error: payment
+               provider request failed\n at chargeCard
+               (file:///app/src/story.js:39:...
+ERROR  1  -:21  payment provider unavailable, refusing new orders
+          12:00:05.000                 -:21
+          e.g. payment provider unavailable, refusing new orders service=orders
 
 WARN  3 records, 1 group
-  3  payment provider timeout, retrying (attempt <num> of <num>)
-     12:00:03.500 → 12:00:04.000  -:15 → 17
-     e.g. payment provider timeout, retrying (attempt 1 of 3) service=orders
+WARN   3  -:15  payment provider timeout, retrying (attempt <num> of <num>)
+          12:00:03.500 → 12:00:04.000  -:15 → 17
+          e.g. payment provider timeout, retrying (attempt 1 of 3)
+               service=orders
 
 records:  25 in 25 lines
 formats:  json 25  logfmt 0  text 0

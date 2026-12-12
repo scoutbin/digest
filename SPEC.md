@@ -62,11 +62,21 @@ The alias is `dg`.
 
 Flags may come before or after paths.
 
-**`--fail-on <level>`** is the only digest flag.
+digest has two flags of its own, `--fail-on` and `--level`. Both take the same level names.
+
+**`--fail-on <level>`** gates the exit code.
 
 - It accepts `fatal`, `error`, `warn`, `info`, `debug` or `trace`, case-insensitive. Only these canonical names are accepted, not input aliases such as `warning` or `err`.
 - The order is fatal > error > warn > info > debug > trace. `none` records never trigger it.
 - An empty value (`--fail-on ""`) means off, which is the default. When the flag is given more than once, the last value wins.
+- It has no short form.
+- It evaluates every record, whatever `--level` shows.
+
+**`--level <level>`** filters the groups that are shown.
+
+- It accepts the same names as `--fail-on`, with the same parsing. An invalid value is a usage error, exit 2. An empty value, which is the default, shows every group.
+- Only groups at or above the level are shown, in human and in `--json` output. Groups exist for warn, error and fatal only, so `warn`, `info`, `debug` and `trace` show every group, and `--level error` cuts the warn groups.
+- Counts stay whole: the level headers, the `levels:` row, the sources table, the summary and the `levels` object in JSON include records of every level, shown or not. Nothing is hidden silently.
 - It has no short form.
 
 There are deliberately no flags to show more groups, hide samples or print raw lines.
@@ -543,8 +553,8 @@ Exactly one blank line comes before each level, the sources table, the summary r
 
 **Layout rules:**
 
-- digest wraps templates and samples itself, on spaces, with a hanging indent. Width is counted in runes. A run of spaces prints as one space, so spaces inside a quoted sample value can collapse. JSON keeps the exact text.
-- Layout never splits or cuts a token or a path, so each stays whole for copying, searching and clicking. A token or location wider than the space left gets a row of its own, and only such a row may pass column 80. A cross-source location range such as `a.log:92 → b.log:105` counts as one location.
+- digest wraps samples itself, on spaces, with a hanging indent. A group's first row, which holds the template, is never wrapped. Width is counted in runes. A run of spaces prints as one space, so spaces inside a quoted sample value can collapse. JSON keeps the exact text.
+- Layout never splits or cuts a token or a path, so each stays whole for copying, searching and clicking. A token or location wider than the space left gets a row of its own, and only such a row, or a group's first row, may pass column 80. A cross-source location range such as `a.log:92 → b.log:105` counts as one location.
 - No line ends in a space. An empty template or sample leaves only the count or `e.g.` on its row.
 - Variable-length content goes last on a line.
 - Summary labels are lowercase with a colon, and values start at column 10. Level headers are uppercase.
@@ -563,16 +573,19 @@ Exactly one blank line comes before each level, the sources table, the summary r
 **Group block:**
 
 ```
-<count>  <template>
-         <time window>  <first → last location>
-         e.g. <sample>
+<LEVEL>  <count>  <first location>  <template>
+            <time window>  <first → last location>
+            e.g. <sample>
 ```
 
-- The count column is as wide as the widest count among the group rows shown, across all levels. Level header totals and groups hidden behind `+N more` do not widen it. Content starts at column 2 + width + 2.
+- The first row of a group stands alone, so a single `grep` hit keeps its level, count, location and template. It starts with the level word in uppercase, padded to 5, then the count, the first location as `path:line`, and the template.
+- The first row is never wrapped, so a long path or template stays on one row, which may pass column 80. Templates are cut at 200 runes (see above).
+- The time window row, the location row and the sample start under the first location. The detail rows wrap as before, at 80 columns.
+- The count column is as wide as the widest count among the group rows shown, across all levels. Level header totals and groups hidden behind `+N more` do not widen it. The first location starts at column 5 + 2 + width + 2.
 - The time window column has one fixed width for the whole output: 27 for short times, 51 for full timestamps. A single time is padded so the locations line up. If the row would go past 80 columns, the location moves to its own row at the same indent. A group with no timestamps has no time window; its row holds only the location.
 - `e.g.` marks the sample. Wrapped sample lines are indented 5 further.
 - Within a level, groups are sorted by count descending, then by first location. There are no blank lines between groups and one blank line between levels.
-- At most 10 groups are shown per level. If there are more, a line such as `+4 more groups (9 records), see --json` follows at the content column.
+- At most 10 groups are shown per level. If there are more, a line such as `+4 more groups (9 records), see --json` follows at the first location column.
 - The level header has the form `ERROR  214 records, 2 groups`, with the singular `1 record` and `1 group` where they apply.
 
 **Single file:**
@@ -580,28 +593,29 @@ Exactly one blank line comes before each level, the sources table, the summary r
 ```
 $ dg logs/web.log
 FATAL  1 record, 1 group
-    1  connection pool exhausted, shutting down
-       12:09:58.311                 logs/web.log:5977
-       e.g. connection pool exhausted, shutting down pool=primary max_conns=50
+FATAL    1  logs/web.log:5977  connection pool exhausted, shutting down
+            12:09:58.311                 logs/web.log:5977
+            e.g. connection pool exhausted, shutting down pool=primary max_conns=50
 
 ERROR  214 records, 2 groups
-  198  upstream timeout after <num>
-       12:06:00.104 → 12:06:59.877  logs/web.log:3591 → 4402
-       e.g. upstream timeout after 5000ms route=/api/orders method=GET
-            upstream=10.*.*.*:8080 api_key=<secret> user=***@***.com attempt=3
-   16  payment declined for order <id>: <str>
-       12:01:13.020 → 12:09:41.556  logs/web.log:722 → 5810
-       e.g. payment declined for order ord_7f3k2m9q: "card expired"
-            client_ip=203.*.*.* authorization="Bearer ***"
-            iban=NL**************** amount=49.90
+ERROR  198  logs/web.log:3591  upstream timeout after <num>
+            12:06:00.104 → 12:06:59.877  logs/web.log:3591 → 4402
+            e.g. upstream timeout after 5000ms route=/api/orders method=GET
+                 upstream=10.*.*.*:8080 api_key=<secret> user=***@***.com
+                 attempt=3
+ERROR   16  logs/web.log:722  payment declined for order <id>: <str>
+            12:01:13.020 → 12:09:41.556  logs/web.log:722 → 5810
+            e.g. payment declined for order ord_7f3k2m9q: "card expired"
+                 client_ip=203.*.*.* authorization="Bearer ***"
+                 iban=NL**************** amount=49.90
 
 WARN  37 records, 2 groups
-   31  slow request
-       12:00:04.881 → 12:09:52.300  logs/web.log:3 → 5933
-       e.g. slow request route=/api/search duration_ms=1840 status=200
-    6  slow query took <num>
-       12:02:10.007 → 12:08:44.912  logs/web.log:1310 → 5264
-       e.g. slow query took 2.4s table=orders rows=18211
+WARN    31  logs/web.log:3  slow request
+            12:00:04.881 → 12:09:52.300  logs/web.log:3 → 5933
+            e.g. slow request route=/api/search duration_ms=1840 status=200
+WARN     6  logs/web.log:1310  slow query took <num>
+            12:02:10.007 → 12:08:44.912  logs/web.log:1310 → 5264
+            e.g. slow query took 2.4s table=orders rows=18211
 
 records:  6012 in 6012 lines
 formats:  json 6012  logfmt 0  text 0
@@ -631,14 +645,14 @@ sources:
   - `2 lines longer than 1 MiB were cut`
   - `group limit of 10000 reached, 512 records not grouped`
 - With no timestamps at all, the row reads `time:     no timestamps`.
-- When there are no problem records, the line `no warn, error or fatal records` replaces the groups, then the summary follows.
+- When there are no groups to show, the line `no warn, error or fatal records` replaces them, then the summary follows. With `--level error` the line reads `no error or fatal records`, and with `--level fatal` it reads `no fatal records`.
 - When there are no records, the only output is `no records (0 lines read)`, with no read time line.
 
 **Escaping.** Control characters in templates, samples and paths are escaped as `\x1b`, `\t`, `\r` and so on. Bidi controls, such as U+202A-U+202E, U+2066-U+2069, U+200E, U+200F and U+061C, and the line and paragraph separators U+2028 and U+2029 are escaped too. Escaped runes above U+00FF are written as `\uXXXX`, such as `\u202e`. A log cannot inject terminal escape sequences, reorder text or break lines.
 
 **Color** follows spine's `term` decision (`--no-color`, `NO_COLOR`, non-terminals). It uses only the 16 base ANSI colors, with no backgrounds:
 
-- In a level header only the level word is colored: FATAL bold red, ERROR red, WARN yellow.
+- In a level header and at the start of a group row only the level word is colored: FATAL bold red, ERROR red, WARN yellow.
 - In the levels row and the seven level columns of the sources table, non-zero fatal and error counts are red, non-zero warn counts are yellow, and zero counts are dim. The other columns are not colored.
 - `e.g.` is dim. In templates and samples, every `*` run and every angle-bracket placeholder or typed token (`<num>`, `<secret>` and so on) is dim, whether it came from a mask or from the log itself.
 - Everything else uses the default color. There is no green on stdout.
@@ -675,7 +689,7 @@ With `--json`, digest writes one compact JSON document on one line, ending with 
 - `sources` is empty with a single source. Otherwise it lists every source in argument order.
 - `levels` always has all seven keys, in the order shown.
 - `time.earliest` and `time.latest` are UTC RFC 3339 with exactly three fractional digits. `span_seconds` has millisecond precision. `per_minute` has one decimal and is `null` when the span is zero.
-- `groups` is one flat list of all groups, across levels and without a top-10 limit, sorted by count descending and then by first location (argument order, then line). Human output splits the same groups by level.
+- `groups` is one flat list of all groups, across levels and without a top-10 limit (only `--level` removes groups below its level, and every other field keeps its totals), sorted by count descending and then by first location (argument order, then line). Human output splits the same groups by level.
 - In each group, `template` is the full template up to 1 KiB. `earliest` and `latest` are `null` when the group has no timed records.
 - Paths appear as given, and stdin is `-`. Samples and paths are not control-escaped, because JSON escaping covers them.
 - Keys are snake_case and always present. Within a major version, keys are only added, never renamed, removed or retyped.

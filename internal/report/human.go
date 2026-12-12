@@ -19,6 +19,7 @@ const (
 	width          = 80
 	groupsPerLevel = 10
 	valueCol       = 10
+	levelCol       = 5
 	sampleLead     = "e.g. "
 	shortWindow    = 27
 	fullWindow     = 51
@@ -48,12 +49,13 @@ type renderer struct {
 	countW  int
 	windowW int
 	short   bool
+	min     record.Level
 }
 
 // Human writes the summary of f to w. Color adds ANSI decoration and does not
-// change the layout.
-func Human(w io.Writer, f facts.Facts, color bool) error {
-	r := &renderer{color: color, f: f}
+// change the layout. Groups below min are left out, and the totals stay whole.
+func Human(w io.Writer, f facts.Facts, color bool, min record.Level) error {
+	r := &renderer{color: color, f: f, min: min}
 	if f.Input.Records == 0 {
 		fmt.Fprintf(&r.b, "no records (%d %s read)\n", f.Input.Lines, Plural("line", f.Input.Lines))
 	} else {
@@ -70,13 +72,17 @@ func Human(w io.Writer, f facts.Facts, color bool) error {
 }
 
 func (r *renderer) groups() {
-	if len(r.f.Groups) == 0 {
-		r.line("no warn, error or fatal records")
-		return
-	}
 	var byLevel [record.LevelFatal + 1][]facts.Group
+	shown := 0
 	for _, g := range r.f.Groups {
-		byLevel[g.Level] = append(byLevel[g.Level], g)
+		if g.Level >= r.min {
+			byLevel[g.Level] = append(byLevel[g.Level], g)
+			shown++
+		}
+	}
+	if shown == 0 {
+		r.line("no " + problemLevels(r.min) + " records")
+		return
 	}
 	r.short = r.f.Time == nil || sameDay(r.f.Time.Earliest, r.f.Time.Latest)
 	r.windowW = fullWindow
@@ -93,6 +99,20 @@ func (r *renderer) groups() {
 			r.level(l, byLevel[l])
 		}
 	}
+}
+
+// problemLevels names the levels that have groups at or above min, as in
+// "warn, error or fatal".
+func problemLevels(min record.Level) string {
+	var names []string
+	for l := max(min, record.LevelWarn); l <= record.LevelFatal; l++ {
+		names = append(names, l.String())
+	}
+	last := len(names) - 1
+	if last == 0 {
+		return names[0]
+	}
+	return strings.Join(names[:last], ", ") + " or " + names[last]
 }
 
 func (r *renderer) level(l record.Level, groups []facts.Group) {
@@ -116,8 +136,13 @@ func (r *renderer) level(l record.Level, groups []facts.Group) {
 }
 
 func (r *renderer) group(g facts.Group) {
+	lead := fmt.Sprintf("%s  %*d  ", r.paint(headerStyle(g.Level), fmt.Sprintf("%-*s", levelCol, strings.ToUpper(g.Level.String()))), r.countW, g.Count)
 	indent := r.indent()
-	r.wrapped(fmt.Sprintf("  %*d  ", r.countW, g.Count), indent, facts.Cut(g.Template))
+	head := lead + r.place(g.First)
+	if template := facts.Cut(g.Template); template != "" {
+		head += "  " + r.mask(Escape(template))
+	}
+	r.line(head)
 
 	window, loc := r.window(g), r.location(g)
 	switch {
@@ -134,7 +159,7 @@ func (r *renderer) group(g facts.Group) {
 	r.wrapped(indent+r.paint(dim, strings.TrimSpace(sampleLead))+" ", indent+strings.Repeat(" ", len(sampleLead)), g.Sample)
 }
 
-func (r *renderer) indent() string { return strings.Repeat(" ", 2+r.countW+2) }
+func (r *renderer) indent() string { return strings.Repeat(" ", levelCol+2+r.countW+2) }
 
 func (r *renderer) window(g facts.Group) string {
 	layout := timeLayout

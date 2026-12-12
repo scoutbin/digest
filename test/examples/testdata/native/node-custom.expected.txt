@@ -1,17 +1,17 @@
 FATAL  1 record, 1 group
-  1  orders: payment provider unavailable, refusing new orders
-     12:00:05.000                 -:35
-     e.g. orders: payment provider unavailable, refusing new orders
+FATAL  1  -:35  orders: payment provider unavailable, refusing new orders
+          12:00:05.000                 -:35
+          e.g. orders: payment provider unavailable, refusing new orders
 
 ERROR  1 record, 1 group
-  1  orders: payment failed for card <card>
-     12:00:04.250                 -:18
-     e.g. orders: payment failed for card **** **** **** ****
+ERROR  1  -:18  orders: payment failed for card <card>
+          12:00:04.250                 -:18
+          e.g. orders: payment failed for card **** **** **** ****
 
 WARN  3 records, 1 group
-  3  orders: payment provider timeout, retrying (attempt <num> of <num>)
-     12:00:03.500 → 12:00:04.000  -:15 → 17
-     e.g. orders: payment provider timeout, retrying (attempt 1 of 3)
+WARN   3  -:15  orders: payment provider timeout, retrying (attempt <num> of <num>)
+          12:00:03.500 → 12:00:04.000  -:15 → 17
+          e.g. orders: payment provider timeout, retrying (attempt 1 of 3)
 
 records:  25 in 39 lines, 14 continuation lines
 formats:  json 0  logfmt 0  text 25

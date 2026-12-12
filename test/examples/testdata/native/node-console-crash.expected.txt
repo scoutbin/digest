@@ -1,7 +1,7 @@
 FATAL  1 record, 1 group
-  1  TypeError: Cannot read properties of undefined (reading <str>)
-     -:43
-     e.g. TypeError: Cannot read properties of undefined (reading 'amount')
+FATAL  1  -:43  TypeError: Cannot read properties of undefined (reading <str>)
+          -:43
+          e.g. TypeError: Cannot read properties of undefined (reading 'amount')
 
 records:  21 in 50 lines, 27 continuation lines
 formats:  json 0  logfmt 0  text 21

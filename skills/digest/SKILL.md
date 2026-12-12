@@ -5,6 +5,6 @@ license: Apache-2.0
 compatibility: Requires the digest CLI (brew install scoutbin/tap/digest or npm install -g @scoutbin/digest).
 ---
 
-Run `digest --json <file...>` (or pipe into `digest --json`) and reason over the problem groups before opening raw lines; jump to a group's `path:line` for detail.
+Run `digest --json <file...>` (or pipe into `digest --json`) and reason over the problem groups before opening raw lines; jump to a group's `path:line` for detail. Add `--level error` to cut warn noise: only error and fatal groups are listed, and the level counts stay complete.
 
 Gate with `digest --fail-on error <file>`: exit 1 means records at or above the level, 2 is a usage or read error. The summary is on stdout, diagnostics on stderr.

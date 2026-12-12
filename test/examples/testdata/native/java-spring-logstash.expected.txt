@@ -1,29 +1,27 @@
 ERROR  2 records, 2 groups
-  1  payment failed for card <card>
-     08:35:52.995                 -:34
-     e.g. payment failed for card **** **** **** **** @version=1
-          logger_name=orders.payments thread_name=http-nio-8080-exec-6
-          level_value=40000 stack_trace="orders.PaymentException: charge for
-          order 1001 fai...
-  1  Servlet.service() for servlet [dispatcherServlet] in context with path []
-     threw exception [Request processing failed: java.io.UncheckedIOException:
-     daily report failed] with root cause
-     08:35:53.004                 -:37
-     e.g. Servlet.service() for servlet [dispatcherServlet] in context with path
-          [] threw exception [Request processing failed:
-          java.io.UncheckedIOException: daily report failed] with root cause
-          @version=1 l...
+ERROR  1  -:34  payment failed for card <card>
+          08:35:52.995                 -:34
+          e.g. payment failed for card **** **** **** **** @version=1
+               logger_name=orders.payments thread_name=http-nio-8080-exec-6
+               level_value=40000 stack_trace="orders.PaymentException: charge
+               for order 1001 fai...
+ERROR  1  -:37  Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: java.io.UncheckedIOException: daily report failed] with root cause
+          08:35:53.004                 -:37
+          e.g. Servlet.service() for servlet [dispatcherServlet] in context with
+               path [] threw exception [Request processing failed:
+               java.io.UncheckedIOException: daily report failed] with root
+               cause @version=1 l...
 
 WARN  4 records, 2 groups
-  3  payment provider timeout, retrying (attempt <num> of <num>)
-     08:35:52.995                 -:31 → 33
-     e.g. payment provider timeout, retrying (attempt 1 of 3) @version=1
-          logger_name=orders.payments thread_name=http-nio-8080-exec-6
-          level_value=30000
-  1  order <num> not found
-     08:35:52.991                 -:27
-     e.g. order 999 not found @version=1 logger_name=orders.app
-          thread_name=http-nio-8080-exec-5 level_value=30000
+WARN   3  -:31  payment provider timeout, retrying (attempt <num> of <num>)
+          08:35:52.995                 -:31 → 33
+          e.g. payment provider timeout, retrying (attempt 1 of 3) @version=1
+               logger_name=orders.payments thread_name=http-nio-8080-exec-6
+               level_value=30000
+WARN   1  -:27  order <num> not found
+          08:35:52.991                 -:27
+          e.g. order 999 not found @version=1 logger_name=orders.app
+               thread_name=http-nio-8080-exec-5 level_value=30000
 
 records:  41 in 41 lines
 formats:  json 41  logfmt 0  text 0

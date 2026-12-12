@@ -40,7 +40,7 @@ func TestJSONGroupLocations(t *testing.T) {
 				Groups:  []facts.Group{{Level: record.LevelError, First: tc.first, Last: tc.last}},
 			}
 			var buf bytes.Buffer
-			if err := report.JSON(&buf, f); err != nil {
+			if err := report.JSON(&buf, f, record.LevelNone); err != nil {
 				t.Fatal(err)
 			}
 			var doc struct {

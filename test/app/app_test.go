@@ -2,8 +2,10 @@ package app_test
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -220,5 +222,106 @@ func TestReportsReadTime(t *testing.T) {
 	}
 	if !strings.HasSuffix(res.stdout, "\nread and parsed 1 file in 12 ms\n") {
 		t.Errorf("stdout does not end with the read time:\n%s", res.stdout)
+	}
+}
+
+const mixedGroups = "level=fatal msg=a\nlevel=error msg=b\nlevel=error msg=b\nlevel=warn msg=c\nlevel=info msg=d\n"
+
+func TestLevelFilter(t *testing.T) {
+	testcases := []struct {
+		value      string
+		wantGroups []string
+		wantHuman  []string
+		wantAbsent []string
+	}{
+		{"", []string{"fatal", "error", "warn"}, []string{"FATAL ", "ERROR ", "WARN "}, nil},
+		{"warn", []string{"fatal", "error", "warn"}, []string{"FATAL ", "ERROR ", "WARN "}, nil},
+		{"info", []string{"fatal", "error", "warn"}, []string{"FATAL ", "ERROR ", "WARN "}, nil},
+		{"ERROR", []string{"fatal", "error"}, []string{"FATAL ", "ERROR "}, []string{"WARN "}},
+		{"fatal", []string{"fatal"}, []string{"FATAL "}, []string{"ERROR ", "WARN "}},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.value, func(t *testing.T) {
+			args := []string{"--level", tc.value}
+			var doc struct {
+				Levels map[string]int `json:"levels"`
+				Groups []struct {
+					Level string `json:"level"`
+				} `json:"groups"`
+			}
+			res := run(t, stdinWith(t, mixedGroups), append(args, "--json")...)
+			if res.code != 0 {
+				t.Fatalf("json exit code = %d\nstderr: %s", res.code, res.stderr)
+			}
+			if err := json.Unmarshal([]byte(res.stdout), &doc); err != nil {
+				t.Fatal(err)
+			}
+			var got []string
+			for _, g := range doc.Groups {
+				got = append(got, g.Level)
+			}
+			slices.Sort(got)
+			slices.Sort(tc.wantGroups)
+			if !slices.Equal(got, tc.wantGroups) {
+				t.Errorf("json groups = %v, want %v", got, tc.wantGroups)
+			}
+			if doc.Levels["fatal"] != 1 || doc.Levels["error"] != 2 || doc.Levels["warn"] != 1 || doc.Levels["info"] != 1 {
+				t.Errorf("json levels changed: %v", doc.Levels)
+			}
+
+			res = run(t, stdinWith(t, mixedGroups), args...)
+			if res.code != 0 {
+				t.Fatalf("human exit code = %d\nstderr: %s", res.code, res.stderr)
+			}
+			for _, want := range tc.wantHuman {
+				if !strings.Contains(res.stdout, "\n"+want) && !strings.HasPrefix(res.stdout, want) {
+					t.Errorf("human output lacks %q:\n%s", want, res.stdout)
+				}
+			}
+			for _, absent := range tc.wantAbsent {
+				if strings.Contains(res.stdout, absent) {
+					t.Errorf("human output has %q:\n%s", absent, res.stdout)
+				}
+			}
+			if !strings.Contains(res.stdout, "levels:   fatal 1  error 2  warn 1  info 1  debug 0  trace 0  none 0") {
+				t.Errorf("levels row changed:\n%s", res.stdout)
+			}
+		})
+	}
+}
+
+func TestLevelFilterEmptyAndInvalid(t *testing.T) {
+	testcases := []struct {
+		name       string
+		input      string
+		level      string
+		wantCode   int
+		wantStdout string
+		wantStderr string
+	}{
+		{"nothing at or above", "level=warn msg=c\n", "error", 0, "no error or fatal records\n", ""},
+		{"invalid name", everyLevel, "warning", 2, "", `error: invalid --level "warning"`},
+		{"none is not a level", everyLevel, "none", 2, "", `error: invalid --level "none"`},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			res := run(t, stdinWith(t, tc.input), "--level", tc.level)
+			if res.code != tc.wantCode {
+				t.Errorf("exit code = %d, want %d", res.code, tc.wantCode)
+			}
+			if !strings.HasPrefix(res.stdout, tc.wantStdout) || (tc.wantStdout == "" && res.stdout != "") {
+				t.Errorf("stdout = %q, want prefix %q", res.stdout, tc.wantStdout)
+			}
+			if !strings.HasPrefix(res.stderr, tc.wantStderr) {
+				t.Errorf("stderr = %q, want prefix %q", res.stderr, tc.wantStderr)
+			}
+		})
+	}
+}
+
+func TestFailOnIgnoresLevel(t *testing.T) {
+	res := run(t, stdinWith(t, mixedGroups), "--level", "fatal", "--fail-on", "warn")
+	if res.code != 1 || !strings.HasPrefix(res.stderr, "fail: 4 records at or above warn") {
+		t.Errorf("exit code = %d, stderr = %q", res.code, res.stderr)
 	}
 }

@@ -46,18 +46,29 @@ func Command(env spine.Env, stdin *os.File, now func() time.Time) *cli.Command {
 	a := &app{env: env, stdin: stdin, now: now}
 	return &cli.Command{
 		Summary: "Turn logs into readable facts",
-		Flags: []cli.Flag{{
-			Name: "fail-on",
-			Kind: cli.KindString,
-			Help: "Exit 1 if any record is at or above this level: fatal, error, warn, info, debug, trace",
-		}},
+		Flags: []cli.Flag{
+			{
+				Name: "fail-on",
+				Kind: cli.KindString,
+				Help: "Exit 1 if any record is at or above this level: fatal, error, warn, info, debug, trace",
+			},
+			{
+				Name: "level",
+				Kind: cli.KindString,
+				Help: "Show only groups at or above this level: fatal, error, warn, info, debug, trace",
+			},
+		},
 		Args: []cli.Arg{{Name: "path", Variadic: true, Help: "Log files to read in order; none or '-' reads stdin"}},
 		Run:  a.run,
 	}
 }
 
 func (a *app) run(ctx *cli.Context) error {
-	failOn, err := parseFailOn(ctx.String("fail-on"))
+	failOn, err := parseLevel("fail-on", ctx.String("fail-on"))
+	if err != nil {
+		return err
+	}
+	minLevel, err := parseLevel("level", ctx.String("level"))
 	if err != nil {
 		return err
 	}
@@ -87,9 +98,9 @@ func (a *app) run(ctx *cli.Context) error {
 
 	w := bufio.NewWriter(a.env.Stdout)
 	if jsonOut {
-		err = report.JSON(w, f)
+		err = report.JSON(w, f, minLevel)
 	} else {
-		err = report.Human(w, f, mode.Color)
+		err = report.Human(w, f, mode.Color, minLevel)
 	}
 	if err == nil {
 		err = w.Flush()
@@ -249,9 +260,9 @@ func validatePaths(paths []string) error {
 	return nil
 }
 
-// parseFailOn accepts only the canonical level names, case-insensitively. An
-// empty value is record.LevelNone, which turns the gate off.
-func parseFailOn(value string) (record.Level, error) {
+// parseLevel accepts only the canonical level names, case-insensitively. An
+// empty value is record.LevelNone, which turns the flag off.
+func parseLevel(flag, value string) (record.Level, error) {
 	if value == "" {
 		return record.LevelNone, nil
 	}
@@ -262,7 +273,7 @@ func parseFailOn(value string) (record.Level, error) {
 	}
 	return record.LevelNone, &cli.UsageError{
 		Kind: cli.InvalidValue,
-		Msg:  fmt.Sprintf("invalid --fail-on %q: use fatal, error, warn, info, debug or trace", value),
+		Msg:  fmt.Sprintf("invalid --%s %q: use fatal, error, warn, info, debug or trace", flag, value),
 	}
 }
 

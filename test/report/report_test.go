@@ -12,34 +12,43 @@ import (
 	"github.com/scoutbin/digest/internal/report"
 )
 
-// column is the width of the count column that precedes every group row.
-const column = len("  1  ")
+// column is the width of what precedes the first sample row: the group's
+// level and count columns and the sample lead.
+const column = len("ERROR  1  e.g. ")
 
-// room is what is left of an 80 column row after the count column.
+// room is what is left of an 80 column row after the sample lead.
 const room = 80 - column
 
-// groupRows renders a single untimed group and returns the lines of its
-// template, without the count column.
-func groupRows(t *testing.T, template string) []string {
+// groupHead is what precedes the template on a group's first row.
+const groupHead = "ERROR  1  a.log:0  "
+
+func render(t *testing.T, template, sample string) []string {
 	t.Helper()
 	f := facts.Facts{
 		Sources: []facts.Source{{Path: "a.log"}},
-		Groups:  []facts.Group{{Level: record.LevelError, Template: template, Count: 1}},
+		Groups:  []facts.Group{{Level: record.LevelError, Template: template, Sample: sample, Count: 1}},
 	}
 	f.Input.Records = 1
 	f.Levels[record.LevelError] = 1
 	var out strings.Builder
-	if err := report.Human(&out, f, false); err != nil {
+	if err := report.Human(&out, f, false, record.LevelNone); err != nil {
 		t.Fatal(err)
 	}
+	return strings.Split(out.String(), "\n")
+}
+
+// groupRows renders a single untimed group and returns the lines of its
+// sample, without the level, count and sample lead.
+func groupRows(t *testing.T, sample string) []string {
+	t.Helper()
 	var rows []string
-	for _, row := range strings.Split(out.String(), "\n")[1:] {
-		if strings.HasPrefix(row, strings.Repeat(" ", column)+"a.log:") {
+	for _, row := range render(t, "", sample)[3:] {
+		if row == "" {
 			return rows
 		}
 		rows = append(rows, row[min(len(row), column):])
 	}
-	t.Fatalf("no location row in:\n%s", out.String())
+	t.Fatal("no end of group")
 	return nil
 }
 
@@ -54,7 +63,7 @@ func TestWrap(t *testing.T) {
 		{"breaks on space", token("a", 40) + " " + token("b", 40), []string{token("a", 40), token("b", 40)}},
 		{"exact width stays", token("a", 37) + " " + token("b", room-38), []string{token("a", 37) + " " + token("b", room-38)}},
 		{"long token is not split", "ab " + token("c", 90) + " cd", []string{"ab", token("c", 90), "cd"}},
-		{"counts runes not bytes", token("→", 37) + " " + token("→", 37), []string{token("→", 37) + " " + token("→", 37)}},
+		{"counts runes not bytes", token("→", 32) + " " + token("→", 32), []string{token("→", 32) + " " + token("→", 32)}},
 		{"empty", "", []string{""}},
 	}
 	for _, tc := range testcases {
@@ -85,7 +94,7 @@ func TestSpan(t *testing.T) {
 		f := facts.Facts{Time: &facts.Time{Earliest: day, Latest: day.Add(tc.d), Span: tc.d}}
 		f.Input.Records = 1
 		var out strings.Builder
-		if err := report.Human(&out, f, false); err != nil {
+		if err := report.Human(&out, f, false, record.LevelNone); err != nil {
 			t.Fatal(err)
 		}
 		got := ""
@@ -125,9 +134,8 @@ func TestCut(t *testing.T) {
 		{long(201), long(197) + "..."},
 	}
 	for _, tc := range testcases {
-		if got := groupRows(t, tc.in); !slices.Equal(got, []string{tc.want}) {
-			t.Errorf("rows for %d runes = %d rows, first %d runes, want one row of %d runes",
-				len([]rune(tc.in)), len(got), len([]rune(got[0])), len([]rune(tc.want)))
+		if got := render(t, tc.in, "s")[1]; got != groupHead+tc.want {
+			t.Errorf("group row for %d runes has %d runes, want the template cut to %d", len([]rune(tc.in)), len([]rune(got)), len([]rune(tc.want)))
 		}
 	}
 }
@@ -154,7 +162,7 @@ func TestHumanLayout(t *testing.T) {
 		return f
 	}
 	web := []string{"logs/web.log"}
-	path30 := func(c string) string { return "logs/" + strings.Repeat(c, 17) + "/app.log" }
+	path25 := func(c string) string { return "logs/" + strings.Repeat(c, 12) + "/app.log" }
 
 	var many []facts.Group
 	for n := 14; n >= 1; n-- {
@@ -162,6 +170,7 @@ func TestHumanLayout(t *testing.T) {
 	}
 
 	words := strings.Repeat("connection reset by peer while reading <num> bytes ", 5)
+	cutWords := string([]rune(words)[:197]) + "..."
 	token := "https://example.com/" + strings.Repeat("a", 90)
 	crossing := group(7, "crossing", "s")
 	crossing.Last = facts.Location{Source: 1, Line: 88}
@@ -175,7 +184,7 @@ func TestHumanLayout(t *testing.T) {
 	farGroup.Last = farGroup.First
 	farPath := "logs/" + strings.Repeat("d", 100) + ".log"
 	farAway := input([]string{farPath}, farGroup)
-	twoSources := input([]string{path30("a"), path30("b")}, crossing)
+	twoSources := input([]string{path25("a"), path25("b")}, crossing)
 	twoSources.Sources[1].Lines, twoSources.Sources[1].Records = 2380123, 2380123
 
 	testcases := []struct {
@@ -187,48 +196,46 @@ func TestHumanLayout(t *testing.T) {
 			"more groups line sits at the content column", input(web, many...),
 			[]string{
 				"ERROR  105 records, 14 groups",
-				"  14  template <num>",
-				"      +4 more groups (10 records), see --json",
+				"ERROR  14  logs/web.log:3591  template <num>",
+				"           +4 more groups (10 records), see --json",
 			},
 		},
 		{
 			"template and sample wrap with a hanging indent", input(web, group(2, words, words+token)),
 			[]string{
-				"  2  connection reset by peer while reading <num> bytes connection reset by peer",
-				"     while reading <num> bytes connection reset by peer while reading <num>",
-				"     bytes connection reset by peer while reading <num>...",
-				"     e.g. connection reset by peer while reading <num> bytes connection reset by",
-				"          peer while reading <num> bytes connection reset by peer while reading",
-				"          <num> bytes connection reset by peer while reading <num> bytes",
-				"          connection reset by peer while reading <num> bytes",
-				"          " + token,
+				"ERROR  2  logs/web.log:3591  " + cutWords,
+				"          e.g. connection reset by peer while reading <num> bytes connection",
+				"               reset by peer while reading <num> bytes connection reset by peer",
+				"               while reading <num> bytes connection reset by peer while reading",
+				"               <num> bytes connection reset by peer while reading <num> bytes",
+				"               " + token,
 			},
 		},
 		{
-			"two sources with 30 rune paths", twoSources,
+			"two sources with 25 rune paths", twoSources,
 			[]string{
-				"     12:00:00.000 → 12:01:00.000",
-				"     logs/aaaaaaaaaaaaaaaaa/app.log:3591 → logs/bbbbbbbbbbbbbbbbb/app.log:88",
+				"          12:00:00.000 → 12:01:00.000",
+				"          logs/aaaaaaaaaaaa/app.log:3591 → logs/bbbbbbbbbbbb/app.log:88",
 				"    lines  records  fatal  error  warn  info  debug  trace  none",
-				"  logs/aaaaaaaaaaaaaaaaa/app.log",
+				"  logs/aaaaaaaaaaaa/app.log",
 				"     6012     6012      0      0     0     0      0      0     0",
-				"  logs/bbbbbbbbbbbbbbbbb/app.log",
+				"  logs/bbbbbbbbbbbb/app.log",
 				"  2380123  2380123      0      0     0     0      0      0     0",
 			},
 		},
 		{
 			"over-long location gets its own row", farAway,
 			[]string{
-				"     12:00:00.000 → 12:01:00.000",
-				"     " + farPath + ":3591",
+				"          12:00:00.000 → 12:01:00.000",
+				"          " + farPath + ":3591",
 			},
 		},
 		{
 			"full timestamps move the location to its own row", fullDays,
 			[]string{
-				"     2026-03-01T12:00:00.000Z → 2026-03-02T08:00:00.000Z",
-				"     logs/web.log:3591 → 4402",
-				"     2026-03-01T12:00:00.000Z" + strings.Repeat(" ", 27) + "  logs/web.log:3591",
+				"          2026-03-01T12:00:00.000Z → 2026-03-02T08:00:00.000Z",
+				"          logs/web.log:3591 → 4402",
+				"          2026-03-01T12:00:00.000Z" + strings.Repeat(" ", 27) + "  logs/web.log:3591",
 				"time:     2026-03-01T12:00:00.000Z → 2026-03-02T12:00:00.000Z",
 			},
 		},
@@ -236,7 +243,7 @@ func TestHumanLayout(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			var out strings.Builder
-			if err := report.Human(&out, tc.f, false); err != nil {
+			if err := report.Human(&out, tc.f, false, record.LevelNone); err != nil {
 				t.Fatal(err)
 			}
 			rows := strings.Split(strings.TrimSuffix(out.String(), "\n"), "\n")
@@ -244,7 +251,7 @@ func TestHumanLayout(t *testing.T) {
 				if strings.HasSuffix(row, " ") {
 					t.Errorf("trailing space: %q", row)
 				}
-				if utf8.RuneCountInString(row) > 80 && len(strings.Fields(row)) != 1 {
+				if utf8.RuneCountInString(row) > 80 && len(strings.Fields(row)) != 1 && !strings.HasPrefix(row, "ERROR  ") {
 					t.Errorf("row over 80 runes holds more than one token: %q", row)
 				}
 			}
@@ -275,7 +282,7 @@ func TestReadTimeLine(t *testing.T) {
 			f.Input.Records = 1
 			f.Levels[record.LevelInfo] = 1
 			var out strings.Builder
-			if err := report.Human(&out, f, false); err != nil {
+			if err := report.Human(&out, f, false, record.LevelNone); err != nil {
 				t.Fatal(err)
 			}
 			rows := strings.Split(strings.TrimSuffix(out.String(), "\n"), "\n")
@@ -301,7 +308,7 @@ func TestNoRecordsOmitsReadTime(t *testing.T) {
 			f := facts.Facts{Sources: []facts.Source{{Path: "a.log"}}, Elapsed: 12 * time.Millisecond}
 			f.Input.Lines = tc.lines
 			var out strings.Builder
-			if err := report.Human(&out, f, false); err != nil {
+			if err := report.Human(&out, f, false, record.LevelNone); err != nil {
 				t.Fatal(err)
 			}
 			if out.String() != tc.want {
@@ -317,12 +324,55 @@ func TestJSONIgnoresElapsed(t *testing.T) {
 		f.Input.Records = 1
 		f.Levels[record.LevelInfo] = 1
 		var out strings.Builder
-		if err := report.JSON(&out, f); err != nil {
+		if err := report.JSON(&out, f, record.LevelNone); err != nil {
 			t.Fatal(err)
 		}
 		return out.String()
 	}
 	if fast, slow := render(time.Millisecond), render(time.Hour); fast != slow {
 		t.Errorf("json depends on elapsed:\n%s\n%s", fast, slow)
+	}
+}
+
+func TestGroupLineStandsAlone(t *testing.T) {
+	long := strings.Repeat("word ", 30)
+	testcases := []struct {
+		name     string
+		level    record.Level
+		count    int
+		path     string
+		template string
+		want     string
+	}{
+		{"error", record.LevelError, 111, "logs/a.log", "Batch <id> failed", "ERROR  111  logs/a.log:573  Batch <id> failed"},
+		{"fatal", record.LevelFatal, 111, "logs/a.log", "boom", "FATAL  111  logs/a.log:573  boom"},
+		{"warn is padded", record.LevelWarn, 111, "logs/a.log", "slow", "WARN   111  logs/a.log:573  slow"},
+		{"long template is not wrapped", record.LevelError, 111, "logs/a.log", strings.TrimSpace(long), "ERROR  111  logs/a.log:573  " + strings.TrimSpace(long)},
+		{"empty template leaves no trailing space", record.LevelError, 111, "logs/a.log", "", "ERROR  111  logs/a.log:573"},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := facts.Facts{
+				Sources: []facts.Source{{Path: tc.path}},
+				Groups: []facts.Group{{
+					Level: tc.level, Template: tc.template, Count: tc.count, Sample: "sample",
+					First: facts.Location{Line: 573}, Last: facts.Location{Line: 2141},
+				}},
+			}
+			f.Input.Records = tc.count
+			f.Levels[tc.level] = tc.count
+			var out strings.Builder
+			if err := report.Human(&out, f, false, record.LevelNone); err != nil {
+				t.Fatal(err)
+			}
+			rows := strings.Split(out.String(), "\n")
+			if !slices.Contains(rows, tc.want) {
+				t.Errorf("missing group row %q in:\n%s", tc.want, out.String())
+			}
+			indent := strings.Repeat(" ", strings.Index(tc.want, tc.path))
+			if !slices.Contains(rows, indent+"e.g. sample") {
+				t.Errorf("sample is not aligned under the location in:\n%s", out.String())
+			}
+		})
 	}
 }

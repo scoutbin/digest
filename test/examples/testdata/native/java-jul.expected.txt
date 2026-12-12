@@ -1,15 +1,15 @@
 ERROR  1 record, 1 group
-  1  payment failed for card <card>
-     12:00:04.000                 -:39
-     e.g. payment failed for card **** **** **** ****
+ERROR  1  -:39  payment failed for card <card>
+          12:00:04.000                 -:39
+          e.g. payment failed for card **** **** **** ****
 
 WARN  4 records, 2 groups
-  3  payment provider timeout, retrying (attempt <num> of <num>)
-     12:00:04.000                 -:33 → 37
-     e.g. payment provider timeout, retrying (attempt 1 of 3)
-  1  order <num> not found
-     12:00:03.000                 -:25
-     e.g. order 999 not found
+WARN   3  -:33  payment provider timeout, retrying (attempt <num> of <num>)
+          12:00:04.000                 -:33 → 37
+          e.g. payment provider timeout, retrying (attempt 1 of 3)
+WARN   1  -:25  order <num> not found
+          12:00:03.000                 -:25
+          e.g. order 999 not found
 
 records:  23 in 56 lines, 32 continuation lines
 formats:  json 0  logfmt 0  text 23

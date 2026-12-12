@@ -1,13 +1,13 @@
 FATAL  1 record, 1 group
-  1  java.lang.IllegalStateException: payments unavailable, refusing to start
-     -:19
-     e.g. java.lang.IllegalStateException: payments unavailable, refusing to
-          start
+FATAL  1  -:19  java.lang.IllegalStateException: payments unavailable, refusing to start
+          -:19
+          e.g. java.lang.IllegalStateException: payments unavailable, refusing
+               to start
 
 WARN  3 records, 1 group
-  3  payment provider timeout, retrying (attempt <num> of <num>)
-     12:00:01.000 → 12:00:02.000  -:13 → 17
-     e.g. payment provider timeout, retrying (attempt 1 of 3)
+WARN   3  -:13  payment provider timeout, retrying (attempt <num> of <num>)
+          12:00:01.000 → 12:00:02.000  -:13 → 17
+          e.g. payment provider timeout, retrying (attempt 1 of 3)
 
 records:  10 in 28 lines, 18 continuation lines
 formats:  json 0  logfmt 0  text 10

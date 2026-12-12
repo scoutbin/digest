@@ -1,17 +1,17 @@
 FATAL  1 record, 1 group
-  1  payment provider unavailable, checkout disabled
-     -:32
-     e.g. payment provider unavailable, checkout disabled
+FATAL  1  -:32  payment provider unavailable, checkout disabled
+          -:32
+          e.g. payment provider unavailable, checkout disabled
 
 ERROR  1 record, 1 group
-  1  payment failed for card <card>
-     -:21
-     e.g. payment failed for card **** **** **** ****
+ERROR  1  -:21  payment failed for card <card>
+          -:21
+          e.g. payment failed for card **** **** **** ****
 
 WARN  3 records, 1 group
-  3  payment provider timeout, retrying (attempt <num> of <num>)
-     -:18 → 20
-     e.g. payment provider timeout, retrying (attempt 1 of 3)
+WARN   3  -:18  payment provider timeout, retrying (attempt <num> of <num>)
+          -:18 → 20
+          e.g. payment provider timeout, retrying (attempt 1 of 3)
 
 records:  25 in 34 lines, 9 continuation lines
 formats:  json 0  logfmt 0  text 25
