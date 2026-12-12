@@ -403,3 +403,31 @@ func TestPlaceholders(t *testing.T) {
 		})
 	}
 }
+
+func TestIsIP(t *testing.T) {
+	testcases := []struct {
+		name string
+		in   string
+		want bool
+	}{
+		{"ipv4", "10.1.2.3", true},
+		{"ipv4 port", "10.1.2.3:8080", true},
+		{"ipv6 bracket port", "[::1]:443", true},
+		{"unspecified", "::", true},
+		{"ipv6 zone", "fe80::1%eth0", true},
+		{"v4 mapped", "::ffff:1.2.3.4", true},
+		{"short dotted", "1.2.3", false},
+		{"pair", "a:b", false},
+		{"timestamp", "12:30:45", false},
+		{"email", "a@b.com", false},
+		{"ip with prose", "peer 10.1.2.3", false},
+		{"empty", "", false},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := redact.IsIP(tc.in); got != tc.want {
+				t.Errorf("IsIP(%q) = %v, want %v", tc.in, got, tc.want)
+			}
+		})
+	}
+}

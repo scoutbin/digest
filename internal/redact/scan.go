@@ -208,6 +208,9 @@ func ipv6Span(s string, a, b int, zoneAllowed bool) (match, bool) {
 			text, end = s[a:z], z
 		}
 	}
+	if strings.Count(text, ":") < 2 {
+		return match{}, false
+	}
 	addr, err := netip.ParseAddr(text)
 	if err != nil || !addr.Is6() {
 		return match{}, false

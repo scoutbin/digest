@@ -180,8 +180,8 @@ func rewrite(s string, render func(match) string) string {
 
 // IsIP reports whether s as a whole is one IPv4 or IPv6 address, with its optional port.
 func IsIP(s string) bool {
-	_, ok := whole(s, shapeIP)
-	return ok
+	spans := func(m match) bool { return m.start == 0 && m.end == len(s) }
+	return slices.ContainsFunc(scanIPv4(s), spans) || slices.ContainsFunc(scanIPv6(s), spans)
 }
 
 // whole returns the match of the first listed shape that spans all of s.
@@ -201,6 +201,9 @@ func whole(s string, shapes ...shape) (match, bool) {
 
 // keyed masks the values of sensitive keys found in s. Matches do not overlap.
 func keyed(s string) []match {
+	if !strings.ContainsAny(s, "=:") {
+		return nil
+	}
 	var ms []match
 	var open [len(openers)]int
 	consumed, folded := 0, 0
