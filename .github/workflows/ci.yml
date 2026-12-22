@@ -12,17 +12,17 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   ci:
-    uses: scoutbin/spine/.github/workflows/go-ci.yml@b2107a4b0b49cc22955458a4c751d696b6632fe6 # v0.0.0-20261211152828-b2107a4b0b49
+    uses: scoutbin/spine/.github/workflows/go-ci.yml@78453082c705c39a5a4f11fac05cfac876432ad8 # v0.0.0-20261222143342-78453082c705
     with:
       race: true
   format:
-    uses: scoutbin/spine/.github/workflows/node-ci.yml@b2107a4b0b49cc22955458a4c751d696b6632fe6 # v0.0.0-20261211152828-b2107a4b0b49
+    uses: scoutbin/spine/.github/workflows/node-ci.yml@78453082c705c39a5a4f11fac05cfac876432ad8 # v0.0.0-20261222143342-78453082c705
   pin:
-    uses: scoutbin/spine/.github/workflows/pin.yml@b2107a4b0b49cc22955458a4c751d696b6632fe6 # v0.0.0-20261211152828-b2107a4b0b49
+    uses: scoutbin/spine/.github/workflows/pin.yml@78453082c705c39a5a4f11fac05cfac876432ad8 # v0.0.0-20261222143342-78453082c705
   security:
-    uses: scoutbin/spine/.github/workflows/security.yml@b2107a4b0b49cc22955458a4c751d696b6632fe6 # v0.0.0-20261211152828-b2107a4b0b49
+    uses: scoutbin/spine/.github/workflows/security.yml@78453082c705c39a5a4f11fac05cfac876432ad8 # v0.0.0-20261222143342-78453082c705
   workflow-lint:
-    uses: scoutbin/spine/.github/workflows/workflow-lint.yml@b2107a4b0b49cc22955458a4c751d696b6632fe6 # v0.0.0-20261211152828-b2107a4b0b49
+    uses: scoutbin/spine/.github/workflows/workflow-lint.yml@78453082c705c39a5a4f11fac05cfac876432ad8 # v0.0.0-20261222143342-78453082c705
   ci-ok:
     if: always()
     needs: [ci, format, pin, security, workflow-lint]
