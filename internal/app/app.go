@@ -57,6 +57,11 @@ func Command(env spine.Env, stdin *os.File, now func() time.Time) *cli.Command {
 				Kind: cli.KindString,
 				Help: "Show only groups at or above this level: fatal, error, warn, info, debug, trace",
 			},
+			{
+				Name: "oneline",
+				Kind: cli.KindBool,
+				Help: "Print a one-line status: the highest problem level or ok, the counts and the top group",
+			},
 		},
 		Args: []cli.Arg{{Name: "path", Variadic: true, Help: "Log files to read in order; none or '-' reads stdin"}},
 		Run:  a.run,
@@ -72,6 +77,7 @@ func (a *app) run(ctx *cli.Context) error {
 	if err != nil {
 		return err
 	}
+	jsonOut, oneline := ctx.Bool("json"), ctx.Bool("oneline")
 	paths := ctx.Args()
 	if err := validatePaths(paths); err != nil {
 		return err
@@ -89,7 +95,6 @@ func (a *app) run(ctx *cli.Context) error {
 		return &cli.ExitError{Code: 2}
 	}
 
-	jsonOut := ctx.Bool("json")
 	mode := a.env.Detect(jsonOut, ctx.Bool("no-color"))
 	f, err := a.read(term.NewReporter(a.env.Stderr, mode), sources)
 	if err != nil {
@@ -97,9 +102,14 @@ func (a *app) run(ctx *cli.Context) error {
 	}
 
 	w := bufio.NewWriter(a.env.Stdout)
-	if jsonOut {
+	switch {
+	case jsonOut && oneline:
+		err = report.OnelineJSON(w, f, minLevel)
+	case jsonOut:
 		err = report.JSON(w, f, minLevel)
-	} else {
+	case oneline:
+		err = report.Oneline(w, f, mode.Color, minLevel)
+	default:
 		err = report.Human(w, f, mode.Color, minLevel)
 	}
 	if err == nil {

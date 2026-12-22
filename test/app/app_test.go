@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -323,5 +324,102 @@ func TestFailOnIgnoresLevel(t *testing.T) {
 	res := run(t, stdinWith(t, mixedGroups), "--level", "fatal", "--fail-on", "warn")
 	if res.code != 1 || !strings.HasPrefix(res.stderr, "fail: 4 records at or above warn") {
 		t.Errorf("exit code = %d, stderr = %q", res.code, res.stderr)
+	}
+}
+
+func TestOneline(t *testing.T) {
+	long := strings.Repeat("a", 70)
+	testcases := []struct {
+		name       string
+		input      string
+		args       []string
+		wantCode   int
+		wantStdout string
+		wantStderr string
+	}{
+		{"no records", "", nil, 0, "ok  no records (0 lines read)\n", ""},
+		{"no problems", "level=info msg=a\nlevel=debug msg=b\n", nil, 0, "ok  no warn, error or fatal in 2 records\n", ""},
+		{"warns only", "level=warn msg=\"slow call 12ms\"\nlevel=warn msg=\"slow call 40ms\"\nlevel=info msg=a\n", nil, 0,
+			"warn  2 warns in 1 group, 3 records; top warn x2 -:1  slow call <num>\n", ""},
+		{"several levels name the highest", "level=error msg=b\nlevel=error msg=b\nlevel=error msg=c\nlevel=fatal msg=a\nlevel=warn msg=d\n", nil, 0,
+			"fatal  1 fatal, 3 errors, 1 warn in 4 groups, 5 records; top fatal x1 -:4  a\n", ""},
+		{"top is the most frequent group", "level=error msg=b\nlevel=error msg=c\nlevel=error msg=c\n", nil, 0,
+			"error  3 errors in 2 groups, 3 records; top error x2 -:2  c\n", ""},
+		{"level drops lower levels", "level=warn msg=a\nlevel=error msg=b\n", []string{"--level", "error"}, 0,
+			"error  1 error in 1 group, 2 records; top error x1 -:2  b\n", ""},
+		{"level can leave nothing", "level=warn msg=a\n", []string{"--level", "error"}, 0, "ok  no error or fatal in 1 record\n", ""},
+		{"long template is cut", "level=error msg=" + long + "\n", nil, 0,
+			"error  1 error in 1 group, 1 record; top error x1 -:1  " + long[:57] + "...\n", ""},
+		{"fail-on still applies", "level=error msg=b\n", []string{"--fail-on", "error"}, 1,
+			"error  1 error in 1 group, 1 record; top error x1 -:1  b\n", "fail: 1 record at or above error"},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			res := run(t, stdinWith(t, tc.input), append([]string{"--oneline"}, tc.args...)...)
+			if res.code != tc.wantCode {
+				t.Errorf("exit code = %d, want %d", res.code, tc.wantCode)
+			}
+			if res.stdout != tc.wantStdout {
+				t.Errorf("stdout = %q, want %q", res.stdout, tc.wantStdout)
+			}
+			if !strings.HasPrefix(res.stderr, tc.wantStderr) {
+				t.Errorf("stderr = %q, want prefix %q", res.stderr, tc.wantStderr)
+			}
+		})
+	}
+}
+
+func TestOnelineJSON(t *testing.T) {
+	type location struct {
+		Source string `json:"source"`
+		Line   int    `json:"line"`
+	}
+	type group struct {
+		Level    string   `json:"level"`
+		Template string   `json:"template"`
+		Count    int      `json:"count"`
+		First    location `json:"first"`
+	}
+	type status struct {
+		Status  string         `json:"status"`
+		Lines   int            `json:"lines"`
+		Records int            `json:"records"`
+		Levels  map[string]int `json:"levels"`
+		Groups  int            `json:"groups"`
+		Top     *group         `json:"top"`
+	}
+	long := strings.Repeat("a", 70)
+	testcases := []struct {
+		name  string
+		input string
+		args  []string
+		want  status
+	}{
+		{"no records", "", nil, status{Status: "ok"}},
+		{"no problems", "level=info msg=a\n", nil, status{Status: "ok", Lines: 1, Records: 1}},
+		{"highest level and its top group", "level=error msg=b\nlevel=error msg=b\nlevel=warn msg=c\n", nil,
+			status{Status: "error", Lines: 3, Records: 3, Groups: 2, Top: &group{"error", "b", 2, location{"-", 1}}}},
+		{"level raises the threshold", "level=warn msg=a\n", []string{"--level", "error"}, status{Status: "ok", Lines: 1, Records: 1}},
+		{"template stays whole", "level=error msg=" + long + "\n", nil,
+			status{Status: "error", Lines: 1, Records: 1, Groups: 1, Top: &group{"error", long, 1, location{"-", 1}}}},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			res := run(t, stdinWith(t, tc.input), append([]string{"--oneline", "--json"}, tc.args...)...)
+			if res.code != 0 {
+				t.Fatalf("exit code = %d, stderr = %q", res.code, res.stderr)
+			}
+			if strings.Count(res.stdout, "\n") != 1 {
+				t.Errorf("stdout is not one line: %q", res.stdout)
+			}
+			var got status
+			if err := json.Unmarshal([]byte(res.stdout), &got); err != nil {
+				t.Fatal(err)
+			}
+			got.Levels = nil
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("status = %+v, want %+v", got, tc.want)
+			}
+		})
 	}
 }

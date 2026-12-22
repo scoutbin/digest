@@ -67,6 +67,7 @@ digest - extra.log
 digest --json app.log
 digest --fail-on error app.log
 digest --level error app.log
+digest --oneline app.log
 digest app.log | grep timeout
 ```
 
@@ -76,6 +77,7 @@ digest app.log | grep timeout
 - `--level <level>` shows only groups at or above that level, in the summary and in `--json`. Use `--level error` to cut warn groups. The counts stay whole, and `--fail-on` still looks at every record.
 - Each group starts with a row that holds its level, count, first `path:line` and template, so a `grep` hit stands alone.
 - `--json` prints the same facts as JSON.
+- `--oneline` prints one status line: the highest problem level or `ok`, the count per problem level, and the most frequent group of the highest level, for example `error  12 errors, 4 warns in 5 groups, 1500 records; top error x9 app.log:42  db timeout after <num>ms`. It follows `--level`. With `--json` it prints the same status as a compact JSON object with `status`, the counts and the `top` group.
 - On a terminal, progress is shown on stderr. Pipes and `--json` stay quiet.
 
 Exit codes: 0 for a summary, 1 when `--fail-on` triggers, 2 for a usage error, a missing or unreadable path, or a read error. stdout is empty on exit 2.

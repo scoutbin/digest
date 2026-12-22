@@ -376,3 +376,20 @@ func TestGroupLineStandsAlone(t *testing.T) {
 		})
 	}
 }
+
+func TestOnelineCappedGroups(t *testing.T) {
+	f := facts.Facts{
+		Sources:      []facts.Source{{Path: "a.log"}},
+		Groups:       []facts.Group{{Level: record.LevelError, Template: "t", Count: 2}},
+		GroupsCapped: true,
+	}
+	f.Input.Records = 3
+	f.Levels[record.LevelError] = 3
+	var out strings.Builder
+	if err := report.Oneline(&out, f, false, record.LevelNone); err != nil {
+		t.Fatal(err)
+	}
+	if want := "error  3 errors in 1+ group, 3 records; top error x2 a.log:0  t\n"; out.String() != want {
+		t.Errorf("Oneline = %q, want %q", out.String(), want)
+	}
+}

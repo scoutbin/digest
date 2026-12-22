@@ -62,7 +62,7 @@ The alias is `dg`.
 
 Flags may come before or after paths.
 
-digest has two flags of its own, `--fail-on` and `--level`. Both take the same level names.
+digest has three flags of its own: `--fail-on` and `--level`, which take the same level names, and `--oneline`.
 
 **`--fail-on <level>`** gates the exit code.
 
@@ -77,6 +77,16 @@ digest has two flags of its own, `--fail-on` and `--level`. Both take the same l
 - It accepts the same names as `--fail-on`, with the same parsing. An invalid value is a usage error, exit 2. An empty value, which is the default, shows every group.
 - Only groups at or above the level are shown, in human and in `--json` output. Groups exist for warn, error and fatal only, so `warn`, `info`, `debug` and `trace` show every group, and `--level error` cuts the warn groups.
 - Counts stay whole: the level headers, the `levels:` row, the sources table, the summary and the `levels` object in JSON include records of every level, shown or not. Nothing is hidden silently.
+- It has no short form.
+
+**`--oneline`** prints a one-line status instead of the summary.
+
+- The line starts with a status word: the highest problem level present, `fatal`, `error` or `warn`, or `ok` when there is none. `--level` raises the lowest level that counts, so `--level error` reports `ok` for a log with only warns.
+- After the status come the record count of each problem level present, highest first, the number of groups at those levels and the total records, for example `fatal  1 fatal, 3 errors, 1 warn in 4 groups, 5 records`. With the group limit reached, the group number ends in `+`.
+- With a problem, it ends with the most frequent group of the highest level: `; top <level> x<count> <path:line>  <template>`. The template is cut to 60 runes.
+- With no problem it reads `ok  no warn, error or fatal in <n> records`, and with no records `ok  no records (<n> lines read)`.
+- `--fail-on` and the exit codes work as with the summary.
+- With `--json` it prints one compact JSON object instead: `status` (`fatal`, `error`, `warn` or `ok`), `lines`, `records`, `levels` (whole counts, as in the full report), `groups`, `groups_capped` and `top`. `top` is the group in the same shape as an entry of the full report's `groups`, with its template uncut, or null for `ok`.
 - It has no short form.
 
 There are deliberately no flags to show more groups, hide samples or print raw lines.

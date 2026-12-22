@@ -268,18 +268,22 @@ func fieldValue(f record.Field) string {
 }
 
 // Cut limits s to maxTextRunes runes, ending in an ellipsis when it is longer.
-func Cut(s string) string {
-	if len(s) <= maxTextRunes {
+func Cut(s string) string { return CutTo(s, maxTextRunes) }
+
+// CutTo limits s to n runes, ending in an ellipsis when it is longer. n must
+// be longer than the ellipsis.
+func CutTo(s string, n int) string {
+	if len(s) <= n {
 		return s
 	}
 	runes := 0
 	end := 0
 	for i := range s {
-		if runes == maxTextRunes-len(ellipsis) {
+		if runes == n-len(ellipsis) {
 			end = i
 		}
 		runes++
-		if runes > maxTextRunes {
+		if runes > n {
 			return s[:end] + ellipsis
 		}
 	}

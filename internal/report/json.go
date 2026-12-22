@@ -107,20 +107,24 @@ func JSON(w io.Writer, f facts.Facts, min record.Level) error {
 		if g.Level < min {
 			continue
 		}
-		doc.Groups = append(doc.Groups, jsonGroup{
-			Level:    g.Level.String(),
-			Template: g.Template,
-			Count:    g.Count,
-			Sample:   g.Sample,
-			First:    location(f.Sources, g.First),
-			Last:     location(f.Sources, g.Last),
-			Earliest: timestamp(g.Earliest),
-			Latest:   timestamp(g.Latest),
-		})
+		doc.Groups = append(doc.Groups, group(f.Sources, g))
 	}
 	enc := json.NewEncoder(w)
 	enc.SetEscapeHTML(false)
 	return enc.Encode(doc)
+}
+
+func group(sources []facts.Source, g facts.Group) jsonGroup {
+	return jsonGroup{
+		Level:    g.Level.String(),
+		Template: g.Template,
+		Count:    g.Count,
+		Sample:   g.Sample,
+		First:    location(sources, g.First),
+		Last:     location(sources, g.Last),
+		Earliest: timestamp(g.Earliest),
+		Latest:   timestamp(g.Latest),
+	}
 }
 
 func location(sources []facts.Source, l facts.Location) jsonLocation {
