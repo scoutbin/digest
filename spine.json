@@ -8,6 +8,10 @@
     "homebrew": { "tap": "scoutbin/homebrew-tap" },
     "npm": { "package": "@scoutbin/digest" },
     "chocolatey": { "id": "scoutbin-digest" },
+    "nuget": {
+      "package": "Scoutbin.Digest",
+      "project": "sdk/dotnet/src/Scoutbin.Digest/Scoutbin.Digest.csproj"
+    },
     "action": true
   }
 }

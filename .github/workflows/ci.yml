@@ -21,11 +21,16 @@ jobs:
     uses: scoutbin/spine/.github/workflows/pin.yml@78453082c705c39a5a4f11fac05cfac876432ad8 # v0.0.0-20261222143342-78453082c705
   security:
     uses: scoutbin/spine/.github/workflows/security.yml@78453082c705c39a5a4f11fac05cfac876432ad8 # v0.0.0-20261222143342-78453082c705
+  dotnet:
+    uses: scoutbin/spine/.github/workflows/dotnet-ci.yml@78453082c705c39a5a4f11fac05cfac876432ad8 # v0.0.0-20261222143342-78453082c705
+    with:
+      path: sdk/dotnet/Scoutbin.Digest.slnx
+      binary-env: DIGEST_PATH
   workflow-lint:
     uses: scoutbin/spine/.github/workflows/workflow-lint.yml@78453082c705c39a5a4f11fac05cfac876432ad8 # v0.0.0-20261222143342-78453082c705
   ci-ok:
     if: always()
-    needs: [ci, format, pin, security, workflow-lint]
+    needs: [ci, format, pin, security, dotnet, workflow-lint]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
