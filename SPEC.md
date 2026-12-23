@@ -159,6 +159,7 @@ Run 'digest help <command>' for more information on a command.
 
 - Input is split on `\n`, and a trailing `\r` is removed, so CRLF files give the same facts.
 - A UTF-8 byte order mark at the start of each source is removed.
+- ANSI color codes (`ESC [`, any digits, `;` and `:`, then a letter) are removed from each line before it is parsed, and from the string values of JSON and logfmt records, where they can be written as an escape such as `\u001b`. A colored log gives the same facts as a plain one.
 - Each maximal run of invalid UTF-8 bytes is replaced with one U+FFFD.
 - Blank lines are skipped.
 - Line numbers are 1-based per source and count every physical line.

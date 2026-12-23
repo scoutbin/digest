@@ -351,9 +351,13 @@ func parseLogfmt(line string) (Record, bool) {
 // log object. It ranks as a log.level key after all top-level keys, so a
 // top-level log.level wins over it, and it is not one of the fields.
 func newRecord(format Format, fields []Field, logLevel *Field) Record {
+	for i, f := range fields {
+		fields[i].Value = stripColorString(f.Value)
+	}
 	rec := Record{Format: format, Fields: fields}
 	keyed := fields
 	if logLevel != nil {
+		logLevel.Value = stripColorString(logLevel.Value)
 		keyed = append(slices.Clip(fields), *logLevel)
 	}
 	timeAt, levelAt, msgAt := find(fields, timeKeys), find(keyed, levelKeys), find(fields, msgKeys)

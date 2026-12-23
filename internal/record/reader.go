@@ -403,8 +403,8 @@ func isNameByte(c byte) bool {
 	return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || isDigit(c) || c == '_' || c == '$' || c == '.'
 }
 
-// readLine returns one line without its terminator, cut at maxLine bytes. A
-// line ends at \n, \r\n or a lone \r. For a cut line, tail holds the last
+// readLine returns one line without its terminator and color codes, cut at
+// maxLine bytes. A line ends at \n, \r\n or a lone \r. For a cut line, tail holds the last
 // tailSize bytes of what was cut off.
 func (r *Reader) readLine() (string, error) {
 	r.buf, r.tail, r.cut = r.buf[:0], r.tail[:0], false
@@ -441,6 +441,7 @@ func (r *Reader) readLine() (string, error) {
 	if r.cut {
 		r.stats.Truncated++
 	}
+	r.buf, r.tail = stripColor(r.buf), stripColor(r.tail)
 	if utf8.Valid(r.buf) {
 		return string(r.buf), nil
 	}
