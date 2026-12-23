@@ -76,7 +76,7 @@ digest app.log | grep timeout
 - `--fail-on <level>` exits 1 when a record is at or above `fatal`, `error`, `warn`, `info`, `debug` or `trace`. The summary is still printed to stdout, followed by a `fail:` line on stderr.
 - `--level <level>` shows only groups at or above that level, in the summary and in `--json`. Use `--level error` to cut warn groups. The counts stay whole, and `--fail-on` still looks at every record.
 - Each group starts with a row that holds its level, count, first `path:line` and template, so a `grep` hit stands alone.
-- `--json` prints the same facts as JSON.
+- `--json` prints the same facts as JSON. `input.binary` is `true` when the input is compressed or holds NUL bytes, so it is not a readable log.
 - `--oneline` prints one status line: the highest problem level or `ok`, the count per problem level, and the most frequent group of the highest level, for example `error  12 errors, 4 warns in 5 groups, 1500 records; top error x9 app.log:42  db timeout after <num>ms`. It follows `--level`. With `--json` it prints the same status as a compact JSON object with `status`, the counts and the `top` group.
 - On a terminal, progress is shown on stderr. Pipes and `--json` stay quiet.
 

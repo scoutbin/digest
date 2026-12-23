@@ -38,6 +38,10 @@ export interface Input {
   continuations: number;
   unrecognized: number;
   truncated: number;
+  /**
+   * True when any source holds a NUL byte or starts as a gzip, zip, zstd or bzip2 file, so its counts say nothing about a log.
+   */
+  binary: boolean;
   formats: Formats;
 }
 /**

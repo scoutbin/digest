@@ -17,11 +17,13 @@ const (
 	bom      = "\xEF\xBB\xBF"
 )
 
-// Stats counts what a Reader has consumed so far. Lines includes blank lines.
+// Stats describes what a Reader has consumed so far. Lines includes blank lines.
+// Binary is set when the content is not plain text.
 type Stats struct {
 	Lines         int
 	Continuations int
 	Truncated     int
+	Binary        bool
 }
 
 // Reader streams the records of one source. Memory is bounded by the line limit.
@@ -438,6 +440,9 @@ func (r *Reader) readLine() (string, error) {
 		break
 	}
 	r.stats.Lines++
+	if r.stats.Lines == 1 && isCompressed(r.buf) {
+		r.stats.Binary = true
+	}
 	if r.cut {
 		r.stats.Truncated++
 	}
@@ -451,6 +456,9 @@ func (r *Reader) readLine() (string, error) {
 // keep adds a piece of the current line to the line buffer up to maxLine bytes
 // and the rest to the tail.
 func (r *Reader) keep(piece []byte) {
+	if !r.stats.Binary && bytes.IndexByte(piece, 0) >= 0 {
+		r.stats.Binary = true
+	}
 	n := min(maxLine-len(r.buf), len(piece))
 	r.buf = append(r.buf, piece[:n]...)
 	piece = piece[n:]

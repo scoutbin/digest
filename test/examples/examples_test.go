@@ -323,6 +323,7 @@ type facts struct {
 		Continuations int            `json:"continuations"`
 		Unrecognized  int            `json:"unrecognized"`
 		Truncated     int            `json:"truncated"`
+		Binary        bool           `json:"binary"`
 		Formats       map[string]int `json:"formats"`
 	} `json:"input"`
 	Sources      []source       `json:"sources"`

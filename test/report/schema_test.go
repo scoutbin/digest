@@ -14,7 +14,7 @@ const (
 	goldenDir  = "../examples/testdata"
 
 	levels  = `{"fatal":0,"error":1,"warn":0,"info":2,"debug":0,"trace":0,"none":0}`
-	input   = `{"lines":3,"records":3,"continuations":0,"unrecognized":0,"truncated":0,"formats":{"json":3,"logfmt":0,"text":0}}`
+	input   = `{"lines":3,"records":3,"continuations":0,"unrecognized":0,"truncated":0,"binary":false,"formats":{"json":3,"logfmt":0,"text":0}}`
 	group   = `{"level":"error","template":"x <num>","count":1,"sample":"x 1","first":{"source":"-","line":1},"last":{"source":"-","line":1},"earliest":null,"latest":null}`
 	timeObj = `{"earliest":"2026-01-01T00:00:00.000Z","latest":"2026-01-01T00:01:00.000Z","span_seconds":60,"per_minute":3,"untimed":0}`
 )

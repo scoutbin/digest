@@ -703,11 +703,12 @@ type timeFacts struct {
 
 type truth struct {
 	Input struct {
-		Lines         int `json:"lines"`
-		Records       int `json:"records"`
-		Continuations int `json:"continuations"`
-		Unrecognized  int `json:"unrecognized"`
-		Truncated     int `json:"truncated"`
+		Lines         int  `json:"lines"`
+		Records       int  `json:"records"`
+		Continuations int  `json:"continuations"`
+		Unrecognized  int  `json:"unrecognized"`
+		Truncated     int  `json:"truncated"`
+		Binary        bool `json:"binary"`
 		Formats       struct {
 			JSON   int `json:"json"`
 			Logfmt int `json:"logfmt"`

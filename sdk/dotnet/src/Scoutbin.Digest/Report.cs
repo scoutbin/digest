@@ -18,6 +18,7 @@ public sealed record Input(
     int Continuations,
     int Unrecognized,
     int Truncated,
+    bool Binary,
     Formats Formats);
 
 public sealed record Formats(int Json, int Logfmt, int Text);

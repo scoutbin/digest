@@ -36,6 +36,7 @@ type Input struct {
 	Continuations int
 	Unrecognized  int
 	Truncated     int
+	Binary        bool // any source
 	Formats       Formats
 }
 
@@ -128,6 +129,7 @@ func (a *Aggregator) Read(path string, r io.Reader) error {
 	a.input.Lines += stats.Lines
 	a.input.Continuations += stats.Continuations
 	a.input.Truncated += stats.Truncated
+	a.input.Binary = a.input.Binary || stats.Binary
 	a.sources = append(a.sources, src)
 	return nil
 }

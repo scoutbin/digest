@@ -47,6 +47,7 @@
         "continuations",
         "unrecognized",
         "truncated",
+        "binary",
         "formats"
       ],
       "properties": {
@@ -55,6 +56,10 @@
         "continuations": { "type": "integer", "minimum": 0 },
         "unrecognized": { "type": "integer", "minimum": 0 },
         "truncated": { "type": "integer", "minimum": 0 },
+        "binary": {
+          "description": "True when any source holds a NUL byte or starts as a gzip, zip, zstd or bzip2 file, so its counts say nothing about a log.",
+          "type": "boolean"
+        },
         "formats": { "$ref": "#/$defs/Formats" }
       }
     },

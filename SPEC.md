@@ -422,7 +422,7 @@ Lines written by common logging stacks that must parse, each read on its own (ex
 | `INFO:orders.http:GET /health 200`                                                                                                                                                | text   | untimed                    | info  | `GET /health 200`                                                        |
 | `CRT disk gone`                                                                                                                                                                   | text   | untimed                    | fatal | `disk gone`                                                              |
 
-**Malformed and mixed input.** Nothing in the content is an error. A line that looks like JSON but does not parse falls through to logfmt, then text. A payload after a timestamp prefix that parses as neither leaves the line a text record. A text record with neither a time nor a level counts as unrecognized. Binary content is treated as text, bounded by the line limit.
+**Malformed and mixed input.** Nothing in the content is an error. A line that looks like JSON but does not parse falls through to logfmt, then text. A payload after a timestamp prefix that parses as neither leaves the line a text record. A text record with neither a time nor a level counts as unrecognized. Binary content is treated as text, bounded by the line limit, and `--json` reports it as `input.binary` (section 9).
 
 **Streaming.** digest makes one pass over each source in turn, reading as it goes. Output is written once, after the last source ends.
 
@@ -685,7 +685,7 @@ With `--json`, digest writes one compact JSON document on one line, ending with 
 
 ```
 {
-  "input":   { "lines", "records", "continuations", "unrecognized", "truncated",
+  "input":   { "lines", "records", "continuations", "unrecognized", "truncated", "binary",
                "formats": { "json", "logfmt", "text" } },
   "sources": [ { "path", "lines", "records", "levels": { seven keys } } ],
   "levels":  { "fatal", "error", "warn", "info", "debug", "trace", "none" },
@@ -699,6 +699,7 @@ With `--json`, digest writes one compact JSON document on one line, ending with 
 ```
 
 - `sources` is empty with a single source. Otherwise it lists every source in argument order.
+- `input.binary` is `true` when any source holds a NUL byte or starts with the signature of a gzip, zip, zstd or bzip2 file. It tells a compressed file from a clean log. UTF-16 text and logs padded with NUL bytes set it too. The exit code does not change.
 - `levels` always has all seven keys, in the order shown.
 - `time.earliest` and `time.latest` are UTC RFC 3339 with exactly three fractional digits. `span_seconds` has millisecond precision. `per_minute` has one decimal and is `null` when the span is zero.
 - `groups` is one flat list of all groups, across levels and without a top-10 limit (only `--level` removes groups below its level, and every other field keeps its totals), sorted by count descending and then by first location (argument order, then line). Human output splits the same groups by level.

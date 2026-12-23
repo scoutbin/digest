@@ -31,6 +31,7 @@ type jsonInput struct {
 	Continuations int         `json:"continuations"`
 	Unrecognized  int         `json:"unrecognized"`
 	Truncated     int         `json:"truncated"`
+	Binary        bool        `json:"binary"`
 	Formats       jsonFormats `json:"formats"`
 }
 
@@ -85,6 +86,7 @@ func JSON(w io.Writer, f facts.Facts, min record.Level) error {
 			Continuations: f.Input.Continuations,
 			Unrecognized:  f.Input.Unrecognized,
 			Truncated:     f.Input.Truncated,
+			Binary:        f.Input.Binary,
 			Formats: jsonFormats{
 				JSON:   f.Input.Formats[record.FormatJSON],
 				Logfmt: f.Input.Formats[record.FormatLogfmt],
