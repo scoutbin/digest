@@ -121,6 +121,12 @@ The ref after `@` selects the action code, not the installed version. If you lea
 
 Outputs: `version` (the installed tag) and `path` (the path to the executable).
 
+## SDKs
+
+`sdk/` holds typed wrappers for .NET, Rust and TypeScript. Each runs the `digest` binary (from an explicit path, `DIGEST_PATH` or `PATH`) and returns the `--json` report.
+
+The .NET package `Scoutbin.Digest` is a `.nupkg` asset on the GitHub release, not on a registry. Download it into a folder and add that folder as a NuGet source. Use the same version as the CLI. The Rust and TypeScript SDKs are not packaged yet; build them from source.
+
 ## Examples
 
 `examples/<lang>/` holds real programs for node, python, dotnet, java and go. Each logs through the stacks people use, and each runs in a Docker image that takes a stack name. The captured logs and digest's expected output are committed in `test/examples/testdata/native/`. [SPEC.md](SPEC.md) section 13 lists the stacks.

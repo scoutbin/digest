@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Scoutbin.Digest/Scoutbin.Digest.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Scoutbin.Digest.Tests/Scoutbin.Digest.Tests.csproj" />
+  </Folder>
+</Solution>

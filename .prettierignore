@@ -1,2 +1,4 @@
 test/examples/testdata/
 **/packages.lock.json
+sdk/typescript/pnpm-lock.yaml
+sdk/typescript/src/report.generated.ts

@@ -1,0 +1,12 @@
+[package]
+name = "scoutbin-digest"
+version = "0.1.0"
+edition = "2024"
+description = "Run the digest CLI and get a typed report"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+regress = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
