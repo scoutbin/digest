@@ -45,6 +45,9 @@ var placeholders = [...]string{
 var (
 	uuid = regexp.MustCompile(`^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$`)
 	slug = regexp.MustCompile(`^[a-z0-9]{1,16}(?:[-.][a-z0-9]{1,16})+$`)
+	// className is narrow on purpose: a random token rarely alternates cases
+	// like words and keeps its digits for the end.
+	className = regexp.MustCompile(`^_?(?:[A-Z][a-z]+){2,}[0-9]{1,3}$`)
 )
 
 type match struct {
@@ -647,11 +650,11 @@ func scanToken(s string) []match {
 	return ms
 }
 
-// isOpaque requires letters and digits and excludes UUIDs and slugs. A run
-// containing '/' must also mix cases, so routes such as
+// isOpaque requires letters and digits and excludes UUIDs, slugs and class
+// names. A run containing '/' must also mix cases, so routes such as
 // "api.example.com/v1/customers/42" are kept.
 func isOpaque(run string) bool {
-	if uuid.MatchString(run) || slug.MatchString(run) {
+	if uuid.MatchString(run) || slug.MatchString(run) || IsClassName(run) {
 		return false
 	}
 	var upper, lower, digit bool

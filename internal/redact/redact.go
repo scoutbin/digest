@@ -184,6 +184,9 @@ func IsIP(s string) bool {
 	return slices.ContainsFunc(scanIPv4(s), spans) || slices.ContainsFunc(scanIPv6(s), spans)
 }
 
+// IsClassName reports whether s is a CamelCase class name that ends in a digit.
+func IsClassName(s string) bool { return className.MatchString(s) }
+
 // whole returns the match of the first listed shape that spans all of s.
 func whole(s string, shapes ...shape) (match, bool) {
 	var best *match

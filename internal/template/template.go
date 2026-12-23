@@ -152,7 +152,14 @@ func isID(s string) bool {
 			return false
 		}
 	}
-	return letter && digit
+	return letter && digit && !isClassPath(s)
+}
+
+// isClassPath reports a class name that ends in a digit, alone or after a
+// namespace without digits.
+func isClassPath(s string) bool {
+	dot := strings.LastIndexByte(s, '.')
+	return !strings.ContainsAny(s[:dot+1], "0123456789") && redact.IsClassName(s[dot+1:])
 }
 
 // mapPieces applies f to each maximal run of s between the separators in seps.
